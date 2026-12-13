@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Thời khóa biểu lớp học</h1>
+<h:form id="fc" styleClass="card"><div class="grid">
+<h:outputLabel value="Lớp"/><h:selectOneMenu value="#{timetableMB.cls}" converter="entityConverter" onchange="submit()" valueChangeListener="#{timetableMB.classChanged}"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{timetableMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{o.startDate} → #{o.endDate})"/></h:selectOneMenu>
+<h:outputLabel value="Các thứ trong tuần"/><h:selectManyCheckbox value="#{timetableMB.days}"><f:selectItem itemLabel="Thứ 2" itemValue="MONDAY"/><f:selectItem itemLabel="Thứ 3" itemValue="TUESDAY"/><f:selectItem itemLabel="Thứ 4" itemValue="WEDNESDAY"/><f:selectItem itemLabel="Thứ 5" itemValue="THURSDAY"/><f:selectItem itemLabel="Thứ 6" itemValue="FRIDAY"/><f:selectItem itemLabel="Thứ 7" itemValue="SATURDAY"/><f:selectItem itemLabel="CN" itemValue="SUNDAY"/></h:selectManyCheckbox>
+<h:outputLabel value="Giờ bắt đầu (HH:mm)"/><h:inputText value="#{timetableMB.start}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
+<h:outputLabel value="Giờ kết thúc (HH:mm)"/><h:inputText value="#{timetableMB.end}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
+<h:outputLabel value="Phòng học"/><h:selectOneMenu value="#{timetableMB.room}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{timetableMB.rooms}" var="o" itemValue="#{o}" itemLabel="#{o.roomName} (#{o.capacity} chỗ)"/></h:selectOneMenu>
+<span/><h:panelGroup><h:commandButton value="Tạo thời khóa biểu" action="#{timetableMB.create}" styleClass="btn"/> <h:commandButton value="Tạo lại từ ngày mai" action="#{timetableMB.regenerate}" styleClass="btn sec"/> <h:commandButton value="Xóa thời khóa biểu" action="#{timetableMB.deleteAll}" styleClass="btn del" immediate="true" onclick="return confirm('Xóa toàn bộ thời khóa biểu của lớp?')"/></h:panelGroup></div></h:form>
+<h:form id="fm" styleClass="card" rendered="#{timetableMB.sel != null}"><h3>Dời hoặc hủy buổi học</h3><div class="grid">
+<h:outputLabel value="Ngày mới (yyyy-MM-dd)"/><h:inputText value="#{timetableMB.newDate}" converterMessage="Ngày phải có dạng yyyy-MM-dd"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="Giờ bắt đầu"/><h:inputText value="#{timetableMB.newStart}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
+<h:outputLabel value="Giờ kết thúc"/><h:inputText value="#{timetableMB.newEnd}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
+<span/><h:panelGroup><h:commandButton value="Dời buổi học" action="#{timetableMB.move}" styleClass="btn"/> <h:commandButton value="Hủy buổi học" action="#{timetableMB.cancelSession}" styleClass="btn del" onclick="return confirm('Hủy buổi học này?')"/></h:panelGroup></div></h:form>
+<h:form id="fl" styleClass="card"><h:dataTable value="#{timetableMB.list}" var="s" styleClass="t"><h:column><f:facet name="header">Ngày</f:facet>#{s.sessionDate}</h:column><h:column><f:facet name="header">Giờ</f:facet>#{s.startTime}-#{s.endTime}</h:column><h:column><f:facet name="header">Phòng</f:facet>#{s.room.roomName}</h:column><h:column><f:facet name="header">Giảng viên</f:facet>#{s.faculty.user.fullName}</h:column><h:column><f:facet name="header">Trạng thái</f:facet>#{s.status}</h:column>
+<h:column><h:commandButton value="Dời / hủy" action="#{timetableMB.select(s)}" styleClass="btn sec" immediate="true" rendered="#{s.status eq 'Planned'}"/></h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

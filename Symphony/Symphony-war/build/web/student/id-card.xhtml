@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Thẻ sinh viên</h1>
+<div class="card" style="max-width:380px;text-align:center"><h:panelGroup rendered="#{cardMB.student != null}"><h2>#{cardMB.student.user.fullName}</h2><p><b>#{cardMB.student.studentCode}</b></p>
+<img alt="QR" width="180" height="180" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;data=#{cardMB.student.studentCode}"/>
+<p>Dùng mã QR để vào thi, phòng lab và thư viện.</p></h:panelGroup><h:outputText value="Chưa có hồ sơ sinh viên" rendered="#{cardMB.student == null}"/></div>
+</ui:define></ui:composition></html>

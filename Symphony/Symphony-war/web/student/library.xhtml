@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Thư viện</h1>
+<h:form id="fv" styleClass="card" rendered="#{authMB.hasRole('Admin')}"><h3>Ghi nhận lượt đến (quét mã QR thẻ sinh viên)</h3><h:inputText value="#{libraryUseMB.code}" style="max-width:220px"/> <h:selectOneMenu value="#{libraryUseMB.branch}" converter="entityConverter"><f:selectItem itemLabel="Chi nhánh của tôi" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{libraryUseMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu> <h:commandButton value="Ghi nhận" action="#{libraryUseMB.log}" styleClass="btn"/>
+<h:dataTable value="#{libraryUseMB.today}" var="v" styleClass="t"><h:column><f:facet name="header">Giờ</f:facet>#{v.visitTime}</h:column><h:column><f:facet name="header">Sinh viên</f:facet>#{v.student.user.fullName}</h:column><h:column><f:facet name="header">Chi nhánh</f:facet>#{v.branch.branchName}</h:column></h:dataTable></h:form>
+<h:form id="fs" styleClass="card"><h3>Tra cứu tài liệu (chỉ đọc tại thư viện, không mang về)</h3><h:inputText value="#{libraryUseMB.keyword}" style="max-width:260px"/> <h:commandButton value="Tìm kiếm" action="#{libraryUseMB.search}" styleClass="btn sec"/>
+<h:dataTable value="#{libraryUseMB.results}" var="r" styleClass="t"><h:column><f:facet name="header">Tiêu đề</f:facet>#{r.title}</h:column><h:column><f:facet name="header">Tác giả</f:facet>#{r.author}</h:column><h:column><f:facet name="header">Nhóm</f:facet>#{r.category}</h:column><h:column><f:facet name="header">Loại</f:facet>#{r.resourceType}</h:column><h:column><f:facet name="header">Vị trí</f:facet>#{r.branch.branchName} - #{r.location}</h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE resources PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Resource Definitions//EN" "http://glassfish.org/dtds/glassfish-resources_1_5.dtd">
+<resources>
+    <jdbc-connection-pool name="cp2596g07_g06_connection_pool" res-type="javax.sql.DataSource" datasource-classname="com.microsoft.sqlserver.jdbc.SQLServerDataSource">
+        <property name="serverName" value="localhost"/>
+        <property name="portNumber" value="1433"/>
+        <property name="databaseName" value="cp2596g07_g06_symphony"/>
+        <property name="User" value="sa"/>
+        <property name="Password" value="sa"/>
+        <property name="encrypt" value="true"/>
+        <property name="trustServerCertificate" value="true"/>
+    </jdbc-connection-pool>
+    <jdbc-resource jndi-name="cp2596g07_g06_datasource" pool-name="cp2596g07_g06_connection_pool"/>
+</resources>

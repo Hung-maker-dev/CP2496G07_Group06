@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Quản lý phòng lab</h1>
+<h:form styleClass="card"><h:inputText value="#{labMB.keyword}" style="max-width:260px"/> <h:commandButton value="Tìm kiếm" action="#{labMB.reload}" styleClass="btn sec"/></h:form>
+<h:form id="fe" styleClass="card"><div class="grid">
+<h:outputLabel for="b" value="Chi nhánh"/><h:panelGroup><h:selectOneMenu id="b" value="#{labMB.item.branch}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{labMB.options('branch')}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu><h:message for="b" styleClass="msg"/></h:panelGroup>
+<h:outputLabel for="n" value="Tên lab"/><h:panelGroup><h:inputText id="n" value="#{labMB.item.roomName}"/><h:message for="n" styleClass="msg"/></h:panelGroup>
+<h:outputLabel for="c" value="Số chỗ"/><h:panelGroup><h:inputText id="c" value="#{labMB.item.capacity}" converterMessage="Phải là số nguyên"/><h:message for="c" styleClass="msg"/></h:panelGroup>
+<h:outputLabel for="s" value="Trạng thái"/><h:selectOneMenu id="s" value="#{labMB.item.status}"><f:selectItem itemValue="Active"/><f:selectItem itemValue="Inactive"/></h:selectOneMenu>
+<span/><h:panelGroup><h:commandButton value="Lưu" action="#{labMB.save}" styleClass="btn"/> <h:commandButton value="Làm mới" action="#{labMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></h:form>
+<h:form id="fl" styleClass="card"><h:dataTable value="#{labMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">Chi nhánh</f:facet>#{i.branch.branchName}</h:column><h:column><f:facet name="header">Lab</f:facet>#{i.roomName}</h:column><h:column><f:facet name="header">Số chỗ</f:facet>#{i.capacity}</h:column><h:column><f:facet name="header">Trạng thái</f:facet>#{i.status}</h:column>
+<h:column><h:commandButton value="Sửa" action="#{labMB.edit(i)}" styleClass="btn sec" immediate="true"/> <h:commandButton value="Xóa" action="#{labMB.delete(i)}" styleClass="btn del" onclick="return confirm('Xóa lab này?')"/></h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

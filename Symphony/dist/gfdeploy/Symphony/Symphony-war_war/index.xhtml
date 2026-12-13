@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+    <ui:composition template="/template.xhtml"><ui:define name="content">
+            <ui:repeat value="#{publicMB.banners}" var="b"><div class="hero"><h1 style="color:#fff">#{langMB.pick(b.titleEn, b.titleVi)}</h1><p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p></div></ui:repeat>
+            <h1>#{langMB.t('news')}</h1>
+            <ui:repeat value="#{publicMB.news}" var="n"><div class="card"><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p></div></ui:repeat>
+        </ui:define></ui:composition></html>

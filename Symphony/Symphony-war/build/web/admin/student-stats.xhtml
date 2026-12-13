@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Thống kê sinh viên</h1>
+<div class="card"><h:dataTable value="#{studentStatsMB.byBranch}" var="r" styleClass="t"><h:column><f:facet name="header">Chi nhánh</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+<div class="card"><h:dataTable value="#{studentStatsMB.byStatus}" var="r" styleClass="t"><h:column><f:facet name="header">Trạng thái</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+<div class="card"><h:dataTable value="#{studentStatsMB.byGender}" var="r" styleClass="t"><h:column><f:facet name="header">Giới tính</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+</ui:define></ui:composition></html>

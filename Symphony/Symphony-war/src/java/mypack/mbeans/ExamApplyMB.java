@@ -1,0 +1,110 @@
+//-------------------------- MAIN ----------------------------//
+//  Filename	:	ExamApplyMB.java
+//  Purpose		:	UC21.1 Apply for Exam, UC21.2 Submit Exam Fee Payment Details, UC21.3 Track Application Status (Student).
+//  Create date	:	12/12/2026
+//  Author		:	Symphony Team (cp2596g07_g06)
+//  Version		:	1.0
+//  Copyright	:	Symphony Limited
+
+package mypack.mbeans;
+
+import jakarta.ejb.EJB;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+import mypack.ebeans.*;
+import mypack.sbeans.*;
+
+/** UC21.1 Apply for Exam, UC21.2 Submit Exam Fee Payment Details, UC21.3 Track Application Status (Student). */
+@Named("examApplyMB")
+@ViewScoped
+public class ExamApplyMB implements Serializable {
+    @EJB private ExamFacade exams;
+    @EJB private ExamClassFacade examClasses;
+    @EJB private ClazzFacade classes;
+    @EJB private ExamSessionFacade sessions;
+    @EJB private ExamApplicationFacade apps;
+    @EJB private PaymentFacade payments;
+    @EJB private StudentFacade students;
+    @Inject private AuthMB auth;
+    private Exam exam;
+    private Clazz clazz;
+    private ExamSession session;
+    private ExamApplication target;
+    private String method = "Cash", ref, bank, proof;
+    private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
+
+    private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
+    private static boolean live(ExamApplication a) { return !"Cancelled".equals(a.getStatus()) && !"Rejected".equals(a.getStatus()); }
+
+    public List<Exam> getOpenExams() {
+        Student s = me(); if (s == null) return List.of();
+        LocalDateTime now = LocalDateTime.now();
+        Set<Integer> applied = apps.findBy("student", s).stream().filter(ExamApplyMB::live).map(a -> a.getExam().getExamID()).collect(Collectors.toSet());
+        return exams.findBy("status", "Open").stream().filter(e -> e.getRegistrationStart() != null && !now.isBefore(e.getRegistrationStart()) && !now.isAfter(e.getRegistrationEnd()) && !applied.contains(e.getExamID())).toList();
+    }
+    public List<Clazz> getClasses() {
+        if (exam == null) return List.of();
+        return examClasses.findBy("examID", exam.getExamID()).stream().map(ec -> classes.find(ec.getClassID())).filter(c -> "Open".equals(c.getStatus())).toList();
+    }
+    public long left(ExamSession x) { return x.getCapacity() - apps.findBy("examSession", x).stream().filter(ExamApplyMB::live).count(); }
+    public List<ExamSession> getSessions() { return exam == null ? List.of() : sessions.findBy("exam", exam).stream().filter(x -> left(x) > 0).toList(); }
+    public List<ExamApplication> getMine() {
+        Student s = me(); if (s == null) return List.of();
+        return apps.findBy("student", s).stream().sorted(Comparator.comparing(ExamApplication::getApplicationID).reversed()).toList();
+    }
+    public List<ExamApplication> getPayable() { return getMine().stream().filter(a -> "PendingPayment".equals(a.getStatus())).toList(); }
+
+    public String apply() {
+        Student s = me();
+        if (s == null || exam == null) { msg(false, "Vui lòng chọn kỳ thi"); return null; }
+        Exam e = exams.find(exam.getExamID()); LocalDateTime now = LocalDateTime.now();
+        if (!"Open".equals(e.getStatus()) || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Kỳ thi không còn trong thời gian đăng ký"); return null; }
+        List<ExamApplication> old = apps.findBy("student", s).stream().filter(a -> a.getExam().equals(e)).toList();
+        if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, "Bạn đã đăng ký kỳ thi này"); return null; }
+        if ("Offline".equals(e.getMode()) && session == null) { msg(false, "Vui lòng chọn phiên thi"); return null; }
+        if (session != null && left(session) <= 0) { msg(false, "Phiên thi đã hết chỗ"); return null; }
+        if (!getClasses().isEmpty() && clazz == null) { msg(false, "Vui lòng chọn lớp muốn theo học"); return null; }
+        ExamApplication a = old.isEmpty() ? new ExamApplication() : old.get(0);
+        a.setExam(e); a.setStudent(s); a.setClazz(clazz); a.setExamSession(session); a.setRejectReason(null); a.setStatus("PendingPayment");
+        if (a.getApplicationID() == null) apps.create(a); else a = apps.edit(a);
+        if (e.getExamType().getExamFee().signum() == 0) {
+            a.setStatus("Accepted"); a.setRollNumber(String.format("R%03d%05d", e.getExamID(), a.getApplicationID())); apps.edit(a);
+            msg(true, "Kỳ thi miễn lệ phí: đã được chấp nhận, số báo danh " + a.getRollNumber());
+        } else msg(true, "Đã gửi đơn. Vui lòng nộp lệ phí thi " + e.getExamType().getExamFee() + " USD");
+        exam = null; clazz = null; session = null; return null;
+    }
+
+    public String pay() {
+        Student s = me();
+        if (s == null || target == null) { msg(false, "Vui lòng chọn đơn cần nộp lệ phí"); return null; }
+        ExamApplication a = apps.find(target.getApplicationID());
+        if (!a.getStudent().equals(s) || !"PendingPayment".equals(a.getStatus())) { msg(false, "Đơn này không thể nộp lệ phí"); return null; }
+        if (payments.findBy("application", a).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Đã có thanh toán đang chờ hoặc đã xác nhận"); return null; }
+        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và ngân hàng"); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
+        Payment p = new Payment(); p.setStudent(s); p.setBranch(a.getExam().getBranch()); p.setFeeType("ExamFee"); p.setApplication(a);
+        p.setAmount(a.getExam().getExamType().getExamFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank); p.setProofUrl(proof == null || proof.isBlank() ? null : proof);
+        payments.create(p); target = null; ref = bank = proof = null; method = "Cash"; msg(true, "Đã gửi thông tin lệ phí, chờ tư vấn viên xác nhận"); return null;
+    }
+
+    public String cancel(ExamApplication x) {
+        ExamApplication a = apps.find(x.getApplicationID());
+        if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, "Không thể hủy đơn này"); return null; }
+        a.setStatus("Cancelled"); apps.edit(a); msg(true, "Đã hủy đơn đăng ký"); return null;
+    }
+    public Exam getExam() { return exam; } public void setExam(Exam v) { exam = v; }
+    public Clazz getClazz() { return clazz; } public void setClazz(Clazz v) { clazz = v; }
+    public ExamSession getSession() { return session; } public void setSession(ExamSession v) { session = v; }
+    public ExamApplication getTarget() { return target; } public void setTarget(ExamApplication v) { target = v; }
+    public String getMethod() { return method; } public void setMethod(String v) { method = v; }
+    public String getRef() { return ref; } public void setRef(String v) { ref = v; }
+    public String getBank() { return bank; } public void setBank(String v) { bank = v; }
+    public String getProof() { return proof; } public void setProof(String v) { proof = v; }
+}

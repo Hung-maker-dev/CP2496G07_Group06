@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Hồ sơ cá nhân</h1>
+<h:form id="fp" styleClass="card"><div class="grid">
+<h:outputLabel value="Email"/><h:outputText value="#{profileMB.u.email}"/>
+<h:outputLabel for="fn" value="Họ và tên"/><h:inputText id="fn" value="#{profileMB.u.fullName}" required="true" requiredMessage="Vui lòng nhập họ tên"/>
+<h:outputLabel for="ph" value="Số điện thoại"/><h:inputText id="ph" value="#{profileMB.u.phone}"/>
+<h:outputLabel for="pu" value="Ảnh đại diện (URL)"/><h:inputText id="pu" value="#{profileMB.u.photoUrl}"/>
+<span/><h:commandButton value="Lưu hồ sơ" action="#{profileMB.save}" styleClass="btn"/></div></h:form>
+<h:form id="fw" styleClass="card"><h3>Đổi mật khẩu</h3><div class="grid">
+<h:outputLabel value="Mật khẩu hiện tại"/><h:inputSecret value="#{profileMB.oldPw}" required="true" requiredMessage="Vui lòng nhập mật khẩu hiện tại"/>
+<h:outputLabel value="Mật khẩu mới"/><h:inputSecret value="#{profileMB.newPw}" required="true" requiredMessage="Vui lòng nhập mật khẩu mới"/>
+<h:outputLabel value="Nhập lại"/><h:inputSecret value="#{profileMB.confirmPw}" required="true" requiredMessage="Vui lòng nhập lại mật khẩu"/>
+<span/><h:commandButton value="Đổi mật khẩu" action="#{profileMB.changePassword}" styleClass="btn"/></div></h:form>
+</ui:define></ui:composition></html>

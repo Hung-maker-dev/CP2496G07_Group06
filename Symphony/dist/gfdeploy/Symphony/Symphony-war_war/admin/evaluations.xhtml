@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Đánh giá của sinh viên</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{evalMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn lớp --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{evalMB.myClasses}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName}"/></h:selectOneMenu></h:form><h:panelGroup rendered="#{evalMB.cls != null}"><div class="card"><p>Số đánh giá: <b>#{evalMB.reviews.size()}</b> &#160; Khóa học: <b>#{evalMB.avgCourse}</b> &#160; Giảng viên: <b>#{evalMB.avgFaculty}</b> &#160; Cơ sở vật chất: <b>#{evalMB.avgFacility}</b></p></div>
+<ui:repeat value="#{evalMB.reviews}" var="v"><div class="card">#{v.courseRating}/#{v.facultyRating}/#{v.facilityRating} - #{v.createdAt}<p>#{v.comment}</p></div></ui:repeat></h:panelGroup>
+</ui:define></ui:composition></html>

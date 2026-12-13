@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<div class="card auth"><h1>Quên mật khẩu</h1>
+<h:form rendered="#{!resetMB.step2}"><h:inputText value="#{resetMB.email}" required="true" requiredMessage="Vui lòng nhập email"/><br/><br/><h:commandButton value="Gửi mã đặt lại" action="#{resetMB.request}" styleClass="btn"/></h:form>
+<h:form rendered="#{resetMB.step2}"><div class="grid"><h:outputLabel value="Email"/><h:inputText value="#{resetMB.email}" required="true"/>
+<h:outputLabel value="Mã"/><h:inputText value="#{resetMB.token}" required="true" requiredMessage="Vui lòng nhập mã"/>
+<h:outputLabel value="Mật khẩu mới"/><h:inputSecret value="#{resetMB.newPw}" required="true" requiredMessage="Vui lòng nhập mật khẩu mới"/>
+<h:outputLabel value="Nhập lại"/><h:inputSecret value="#{resetMB.confirmPw}" required="true" requiredMessage="Vui lòng nhập lại"/>
+<span/><h:commandButton value="Đặt lại mật khẩu" action="#{resetMB.reset}" styleClass="btn"/></div></h:form></div>
+</ui:define></ui:composition></html>

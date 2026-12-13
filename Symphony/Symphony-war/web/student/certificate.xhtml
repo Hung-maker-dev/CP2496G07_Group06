@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml">
+<ui:define name="metadata"><f:metadata><f:viewParam name="id" value="#{certMB.id}"/></f:metadata></ui:define>
+<ui:define name="content"><h:panelGroup rendered="#{certMB.cert != null}"><div class="card" style="max-width:640px;text-align:center;border:3px double #006879"><h2>CHỨNG CHỈ HOÀN THÀNH KHÓA HỌC</h2><p>Symphony IT Courses xác nhận</p><h1>#{certMB.cert.student.user.fullName}</h1><p>đã hoàn thành khóa học <b>#{certMB.cert.clazz.subject.subjectName}</b> (#{certMB.cert.clazz.level})</p>
+<p>Ngày cấp: #{certMB.cert.certificateIssuedAt} &#160; Mã: <b>#{certMB.cert.certificateCode}</b></p><p>Xác minh tại trang /verify</p><button class="btn" onclick="window.print()">In / lưu PDF</button></div></h:panelGroup><h:outputText value="Không tìm thấy chứng chỉ hợp lệ." rendered="#{certMB.cert == null}"/></ui:define>
+</ui:composition></html>

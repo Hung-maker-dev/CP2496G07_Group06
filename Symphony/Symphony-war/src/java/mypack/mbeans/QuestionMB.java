@@ -1,0 +1,132 @@
+//-------------------------- MAIN ----------------------------//
+//  Filename	:	QuestionMB.java
+//  Purpose		:	UC17.1-17.3, 17.5 Question bank (Faculty: own subjects only; Admin: all).
+//  Create date	:	12/12/2026
+//  Author		:	Symphony Team (cp2596g07_g06)
+//  Version		:	1.0
+//  Copyright	:	Symphony Limited
+
+package mypack.mbeans;
+
+import jakarta.ejb.EJB;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+import mypack.ebeans.*;
+import mypack.sbeans.*;
+import mypack.util.AdaptiveEngine;
+import mypack.util.SheetReader;
+
+/** UC17.1-17.3, 17.5 Question bank (Faculty: own subjects only; Admin: all). */
+@Named("questionMB")
+@ViewScoped
+public class QuestionMB implements Serializable {
+    @EJB private QuestionFacade questions;
+    @EJB private QuestionOptionFacade options;
+    @EJB private SubjectFacade subjects;
+    @EJB private FacultyFacade faculties;
+    @EJB private FacultySubjectFacade teach;
+    @Inject private AuthMB auth;
+    @Inject private mypack.util.AuditService audit;
+    private Question q = new Question();
+    private String[] opt = new String[4];
+    private boolean[] ok = new boolean[4];
+    private Subject fSubject;
+    private String fKeyword, fDifficulty;
+    private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
+
+    public List<Subject> getSubjects() {
+        if (!auth.hasRole("Faculty")) return subjects.findAll();
+        Set<Integer> ids = faculties.findBy("user", auth.getUser()).stream().findFirst().map(f -> teach.findBy("facultyID", f.getFacultyID()).stream().map(FacultySubject::getSubjectID).collect(Collectors.toSet())).orElse(Set.of());
+        return subjects.findAll().stream().filter(s -> ids.contains(s.getSubjectID())).toList();
+    }
+    private boolean allowed(Subject s) { return s != null && getSubjects().contains(s); }
+    public List<Question> getList() {
+        List<Subject> mine = getSubjects();
+        return questions.search(fKeyword, 0, 300, "content", "topic").stream().filter(x -> mine.contains(x.getSubject()))
+                .filter(x -> fSubject == null || fSubject.equals(x.getSubject())).filter(x -> fDifficulty == null || fDifficulty.isEmpty() || fDifficulty.equals(x.getDifficulty())).toList();
+    }
+    public String search() { return null; }
+    public String reset() { q = new Question(); opt = new String[4]; ok = new boolean[4]; return null; }
+
+    public String save() {
+        if (!allowed(q.getSubject())) { msg(false, "Bạn không được quản lý câu hỏi của môn này"); return null; }
+        List<String> texts = new ArrayList<>(); int correct = 0;
+        for (int i = 0; i < 4; i++) if (opt[i] != null && !opt[i].isBlank()) { texts.add(opt[i].trim()); if (ok[i]) correct++; }
+        else if (ok[i]) { msg(false, "Không thể đánh dấu đúng cho đáp án trống"); return null; }
+        if (new HashSet<>(texts).size() != texts.size()) { msg(false, "Các đáp án không được trùng nhau"); return null; }
+        String t = q.getQuestionType();
+        if (texts.size() < 2) { msg(false, "Cần ít nhất 2 đáp án"); return null; }
+        if ("TrueFalse".equals(t) && texts.size() != 2) { msg(false, "Câu Đúng/Sai phải có đúng 2 đáp án"); return null; }
+        if (!"MultiChoice".equals(t) && correct != 1) { msg(false, "Câu này phải có đúng 1 đáp án đúng"); return null; }
+        if ("MultiChoice".equals(t) && (correct < 1 || correct == texts.size())) { msg(false, "Câu nhiều lựa chọn phải có ít nhất 1 đáp án đúng và không phải tất cả"); return null; }
+        boolean isNew = q.getQuestionID() == null;
+        if (isNew) { q.setCreatedBy(auth.getUser()); questions.create(q); } else { q = questions.edit(q); options.findBy("question", q).forEach(options::remove); }
+        int n = 0;
+        for (int i = 0; i < 4; i++) if (opt[i] != null && !opt[i].isBlank()) { QuestionOption o = new QuestionOption(); o.setQuestion(q); o.setOptionText(opt[i].trim()); o.setIsCorrect(ok[i]); o.setSortOrder(++n); options.create(o); }
+        audit.log(auth.getUser(), isNew ? "Create" : "Update", "Question", q.getQuestionID(), q.getTopic());
+        msg(true, "Đã lưu câu hỏi"); return reset();
+    }
+    public String edit(Question x) {
+        q = questions.find(x.getQuestionID()); opt = new String[4]; ok = new boolean[4]; int i = 0;
+        for (QuestionOption o : options.findBy("question", q).stream().sorted(Comparator.comparing(QuestionOption::getSortOrder)).toList()) { opt[i] = o.getOptionText(); ok[i++] = Boolean.TRUE.equals(o.getIsCorrect()); }
+        return null;
+    }
+    public String delete(Question x) {
+        if (!allowed(x.getSubject())) { msg(false, "Bạn không được quản lý câu hỏi của môn này"); return null; }
+        String err = questions.deleteSafely(x.getQuestionID());
+        if (err == null) audit.log(auth.getUser(), "Delete", "Question", x.getQuestionID(), x.getTopic());
+        msg(err == null, err == null ? "Đã xóa câu hỏi" : err.replace("bản ghi liên quan", "lần dùng trong đề thi hoặc bài làm")); return null;
+    }
+
+    private transient jakarta.servlet.http.Part file;
+    public jakarta.servlet.http.Part getFile() { return file; } public void setFile(jakarta.servlet.http.Part f) { file = f; }
+    public String getAccept() { return ".xlsx,.csv"; }
+    /** UC17.4 Import Questions from Excel/CSV: SubjectCode, Topic, Type, Difficulty, Content, OptionA-D, Correct (A-D, e.g. A or A;C), optional IRT a, b, c. */
+    public String importFile() throws Exception {
+        List<String[]> rows;
+        try { rows = SheetReader.read(file); } catch (IllegalArgumentException e) { msg(false, e.getMessage()); return null; } catch (java.io.IOException e) { msg(false, "Không đọc được tệp"); return null; }
+        if (rows.size() > 501) { msg(false, "Tối đa 500 câu hỏi mỗi lần nhập"); return null; }
+        int ok = 0, bad = 0; List<String> errs = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            String[] r = rows.get(i); if (i == 0 && r.length > 0 && r[0].equalsIgnoreCase("SubjectCode")) continue;
+            try { importRow(r); ok++; } catch (IllegalArgumentException e) { bad++; if (errs.size() < 8) errs.add("Dòng " + (i + 1) + ": " + e.getMessage()); }
+        }
+        msg(bad == 0, "Đã nhập " + ok + " câu hợp lệ" + (bad == 0 ? "" : ", " + bad + " dòng lỗi")); errs.forEach(e -> msg(false, e)); return null;
+    }
+    private String c(String[] r, int i) { return i < r.length ? r[i].trim() : ""; }
+    private void importRow(String[] r) {
+        Subject sub = subjects.findAll().stream().filter(s -> s.getSubjectCode().equalsIgnoreCase(c(r, 0))).findFirst().orElseThrow(() -> new IllegalArgumentException("không có môn học mã " + c(r, 0)));
+        if (!allowed(sub)) throw new IllegalArgumentException("bạn không quản lý môn " + sub.getSubjectCode());
+        String type = Set.of("SingleChoice", "MultiChoice", "TrueFalse").stream().filter(x -> x.equalsIgnoreCase(c(r, 2))).findFirst().orElseThrow(() -> new IllegalArgumentException("loại câu hỏi không hợp lệ"));
+        String diff = Set.of("Easy", "Medium", "Hard").stream().filter(x -> x.equalsIgnoreCase(c(r, 3))).findFirst().orElseThrow(() -> new IllegalArgumentException("độ khó không hợp lệ"));
+        if (c(r, 4).isEmpty()) throw new IllegalArgumentException("thiếu nội dung câu hỏi");
+        List<String> texts = new ArrayList<>(); for (int i = 5; i <= 8; i++) if (!c(r, i).isEmpty()) texts.add(c(r, i));
+        if (texts.size() < 2 || new HashSet<>(texts).size() != texts.size()) throw new IllegalArgumentException("cần ít nhất 2 đáp án khác nhau");
+        if ("TrueFalse".equals(type) && texts.size() != 2) throw new IllegalArgumentException("câu Đúng/Sai cần đúng 2 đáp án");
+        Set<Integer> right = new HashSet<>(); for (String k : c(r, 9).toUpperCase().split("[;,\\s]+")) { if (k.isEmpty()) continue; int idx = k.charAt(0) - 'A'; if (k.length() != 1 || idx < 0 || idx > 3 || c(r, 5 + idx).isEmpty()) throw new IllegalArgumentException("đáp án đúng không hợp lệ"); right.add(idx); }
+        if (!"MultiChoice".equals(type) && right.size() != 1) throw new IllegalArgumentException("cần đúng 1 đáp án đúng");
+        if ("MultiChoice".equals(type) && (right.isEmpty() || right.size() == texts.size())) throw new IllegalArgumentException("câu nhiều lựa chọn cần ít nhất 1 đáp án đúng và không phải tất cả");
+        Question x = new Question(); x.setSubject(sub); x.setTopic(c(r, 1).isEmpty() ? null : c(r, 1)); x.setQuestionType(type); x.setDifficulty(diff); x.setContent(c(r, 4)); x.setCreatedBy(auth.getUser());
+        try {
+            x.setIrtA(c(r, 10).isEmpty() ? BigDecimal.ONE : new BigDecimal(c(r, 10))); x.setIrtB(c(r, 11).isEmpty() ? new BigDecimal("Easy".equals(diff) ? "-1.3" : "Medium".equals(diff) ? "0.2" : "1.6") : new BigDecimal(c(r, 11))); x.setIrtC(c(r, 12).isEmpty() ? new BigDecimal(texts.size() >= 4 ? "0.25" : texts.size() == 3 ? "0.33" : "0.50") : new BigDecimal(c(r, 12)));
+        } catch (NumberFormatException e) { throw new IllegalArgumentException("tham số IRT không phải số"); }
+        if (x.getIrtA().signum() <= 0 || x.getIrtB().abs().compareTo(new BigDecimal("4")) > 0 || x.getIrtC().signum() < 0 || x.getIrtC().compareTo(new BigDecimal("0.5")) > 0) throw new IllegalArgumentException("tham số IRT ngoài khoảng cho phép (a>0, |b|≤4, 0≤c≤0.5)");
+        questions.create(x); int n = 0;
+        for (int i = 0; i < 4; i++) if (!c(r, 5 + i).isEmpty()) { QuestionOption o = new QuestionOption(); o.setQuestion(x); o.setOptionText(c(r, 5 + i)); o.setIsCorrect(right.contains(i)); o.setSortOrder(++n); options.create(o); }
+    }
+    public List<String> getTypes() { return List.of("SingleChoice", "MultiChoice", "TrueFalse"); }
+    public Question getQ() { return q; }
+    public String[] getOpt() { return opt; } public boolean[] getOk() { return ok; }
+    public Subject getFSubject() { return fSubject; } public void setFSubject(Subject v) { fSubject = v; }
+    public String getFKeyword() { return fKeyword; } public void setFKeyword(String v) { fKeyword = v; }
+    public String getFDifficulty() { return fDifficulty; } public void setFDifficulty(String v) { fDifficulty = v; }
+}

@@ -1,0 +1,150 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:insert name="metadata"/>
+<h:head>
+  <title><ui:insert name="title">Symphony Limited</ui:insert></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+  <h:outputStylesheet name="css/symphony.css"/>
+</h:head>
+<h:body>
+<div class="app-shell">
+  <header class="topbar">
+    <h:link outcome="/index" styleClass="brand">
+      <span class="brand-mark">S</span><span>Symphony Limited</span>
+    </h:link>
+
+    <h:panelGroup styleClass="topnav" layout="block" rendered="#{!authMB.loggedIn or authMB.hasRole('Student')}">
+      <h:panelGroup rendered="#{!authMB.loggedIn}">
+        <h:link outcome="/subjects" value="Môn học"/><h:link outcome="/classes" value="Lớp mở"/>
+        <h:link outcome="/fees" value="Học phí"/><h:link outcome="/branches" value="Chi nhánh"/>
+        <details class="nav-dropdown"><summary>Thêm</summary>
+          <div class="nav-dropdown-menu">
+            <h:link outcome="/result" value="Tra cứu kết quả"/><h:link outcome="/verify" value="Xác minh chứng chỉ"/>
+            <h:link outcome="/faqs" value="Tin tức &amp; FAQ"/><h:link outcome="/inquiry" value="Liên hệ tư vấn"/>
+          </div>
+        </details>
+      </h:panelGroup>
+      <h:panelGroup rendered="#{authMB.hasRole('Student')}">
+        <h:link outcome="/profile" value="Tổng quan"/><h:link outcome="/student/id-card" value="Thẻ SV"/>
+        <details class="nav-dropdown"><summary>Học tập</summary><div class="nav-dropdown-menu">
+          <h:link outcome="/student/my-classes" value="Lớp của tôi"/><h:link outcome="/student/attendance" value="Điểm danh"/>
+          <h:link outcome="/student/materials" value="Tài liệu"/><h:link outcome="/student/assignments" value="Bài tập"/>
+          <h:link outcome="/student/evaluation" value="Đánh giá khóa học"/><h:link outcome="/student/final" value="Kết quả cuối khóa"/>
+        </div></details>
+        <details class="nav-dropdown"><summary>Thi</summary><div class="nav-dropdown-menu">
+          <h:link outcome="/student/exam" value="Bài thi trực tuyến"/><h:link outcome="/student/exam-apply" value="Đăng ký thi"/>
+          <h:link outcome="/student/hall-ticket" value="Phiếu dự thi"/><h:link outcome="/student/exam-paper" value="Đề thi công khai"/>
+        </div></details>
+        <details class="nav-dropdown"><summary>Tiện ích</summary><div class="nav-dropdown-menu">
+          <h:link outcome="/student/labs" value="Lab thực hành"/><h:link outcome="/student/library" value="Thư viện"/>
+          <h:link outcome="/student/counseling" value="Đặt lịch tư vấn"/>
+        </div></details>
+        <details class="nav-dropdown"><summary>Tài chính &amp; chứng chỉ</summary><div class="nav-dropdown-menu">
+          <h:link outcome="/student/payments" value="Thanh toán học phí"/><h:link outcome="/student/receipt" value="Biên lai"/>
+          <h:link outcome="/student/certificates" value="Chứng chỉ của tôi"/><h:link outcome="/student/enroll" value="Ghi danh"/>
+          <h:link outcome="/calendar" value="Lịch của tôi"/>
+        </div></details>
+      </h:panelGroup>
+    </h:panelGroup>
+
+    <h:panelGroup styleClass="account-actions" layout="block">
+      <h:form id="langForm" styleClass="lang-switch"><h:commandLink action="#{langMB.setVi}" value="VI" styleClass="lang-active"/><h:commandLink action="#{langMB.setEn}" value="EN"/></h:form>
+      <h:panelGroup rendered="#{!authMB.loggedIn}">
+        <h:link outcome="/login" value="Đăng nhập" styleClass="top-login"/>
+        <h:link outcome="/register" value="Đăng ký" styleClass="top-register"/>
+      </h:panelGroup>
+      <h:form id="userMenu" rendered="#{authMB.loggedIn}" styleClass="user-menu">
+        <span class="user-name">#{authMB.user.fullName}</span><span class="badge">#{authMB.user.role}</span>
+        <h:commandLink action="#{authMB.logout}" value="Đăng xuất" styleClass="logout"/>
+      </h:form>
+    </h:panelGroup>
+  </header>
+
+  <h:panelGroup layout="block" styleClass="workspace">
+    <aside class="side" rendered="#{authMB.loggedIn and !authMB.hasRole('Student')}">
+      <h:link outcome="/profile" value="Hồ sơ cá nhân" styleClass="side-profile"/>
+      <h:link outcome="/calendar" value="Lịch của tôi"/>
+
+      <h:panelGroup rendered="#{authMB.hasRole('Admin')}">
+        <details open="open" class="side-group"><summary>Dashboard</summary>
+          <h:link outcome="/admin/analytics" value="Tổng quan &amp; biểu đồ"/>
+          <h:link outcome="/admin/student-stats" value="Thống kê sinh viên"/>
+          <h:link outcome="/admin/progress" value="Tiến độ lớp"/>
+          <h:link outcome="/admin/course-reports" value="Báo cáo khóa học"/>
+        </details>
+        <details class="side-group"><summary>Người dùng &amp; đào tạo</summary>
+          <h:link outcome="/admin/users" value="Người dùng"/><h:link outcome="/admin/permissions" value="Phân quyền"/>
+          <h:link outcome="/admin/branches" value="Chi nhánh"/><h:link outcome="/admin/subjects" value="Môn học"/>
+          <h:link outcome="/admin/levels" value="Cấp độ &amp; học phí"/><h:link outcome="/admin/classes" value="Lớp học"/>
+          <h:link outcome="/admin/faculty" value="Hồ sơ giảng viên"/><h:link outcome="/admin/assign" value="Phân công giảng dạy"/>
+          <h:link outcome="/admin/timetable" value="Thời khóa biểu"/><h:link outcome="/admin/enrollments" value="Ghi danh"/>
+        </details>
+        <details class="side-group"><summary>Thi &amp; đánh giá</summary>
+          <h:link outcome="/admin/questions" value="Ngân hàng câu hỏi"/><h:link outcome="/admin/papers" value="Đề thi"/>
+          <h:link outcome="/admin/paper-edit" value="Sửa đề thi"/><h:link outcome="/admin/question-stats" value="Thống kê câu hỏi"/>
+          <h:link outcome="/admin/examtypes" value="Loại bài thi"/><h:link outcome="/admin/evaluations" value="Đánh giá khóa học"/>
+          <h:link outcome="/admin/certificates" value="Chứng chỉ"/>
+        </details>
+        <details class="side-group"><summary>Cơ sở &amp; thư viện</summary>
+          <h:link outcome="/admin/labs" value="Phòng lab"/><h:link outcome="/admin/lab-slots" value="Khung giờ lab"/>
+          <h:link outcome="/admin/lab-stats" value="Thống kê lab"/><h:link outcome="/admin/rooms" value="Phòng học"/>
+          <h:link outcome="/admin/library" value="Quản lý thư viện"/><h:link outcome="/admin/library-use" value="Lịch sử thư viện"/>
+        </details>
+        <details class="side-group"><summary>Nội dung &amp; hệ thống</summary>
+          <h:link outcome="/admin/content?type=Banner" value="Banner / Tin tức / FAQ"/>
+          <h:link outcome="/admin/audit" value="Nhật ký"/><h:link outcome="/admin/params" value="Tham số"/>
+          <h:link outcome="/admin/backup" value="Sao lưu &amp; khôi phục"/>
+        </details>
+      </h:panelGroup>
+
+      <h:panelGroup rendered="#{authMB.hasRole('Faculty')}">
+        <details open="open" class="side-group"><summary>Giảng dạy</summary>
+          <h:link outcome="/faculty/teaching" value="Lịch giảng dạy"/><h:link outcome="/faculty/roster" value="Danh sách lớp"/>
+          <h:link outcome="/faculty/attendance" value="Điểm danh"/><h:link outcome="/faculty/progress" value="Tiến độ lớp"/>
+        </details>
+        <details class="side-group"><summary>Học liệu &amp; đánh giá</summary>
+          <h:link outcome="/faculty/materials" value="Tài liệu"/><h:link outcome="/faculty/assignments" value="Bài tập"/>
+          <h:link outcome="/faculty/final" value="Nhận xét cuối khóa"/><h:link outcome="/faculty/evaluations" value="Đánh giá của sinh viên"/>
+          <h:link outcome="/faculty/course-reports" value="Báo cáo khóa học"/>
+        </details>
+        <details class="side-group"><summary>Thi &amp; giám sát</summary>
+          <h:link outcome="/faculty/questions" value="Ngân hàng câu hỏi"/><h:link outcome="/faculty/papers" value="Đề thi"/>
+          <h:link outcome="/faculty/paper-edit" value="Sửa đề thi"/><h:link outcome="/faculty/question-stats" value="Thống kê câu hỏi"/>
+          <h:link outcome="/faculty/exam-monitor" value="Giám sát thi"/><h:link outcome="/faculty/exam-review" value="Xem bài làm"/>
+          <h:link outcome="/faculty/invigilation" value="Lịch coi thi"/><h:link outcome="/faculty/results" value="Nhập kết quả"/>
+          <h:link outcome="/faculty/exam-stats" value="Thống kê thi"/>
+        </details>
+        <details class="side-group"><summary>Lab &amp; phòng</summary>
+          <h:link outcome="/faculty/lab-supervise" value="Hướng dẫn lab"/><h:link outcome="/faculty/lab-stats" value="Thống kê lab"/>
+          <h:link outcome="/faculty/rooms-free" value="Phòng trống"/>
+        </details>
+      </h:panelGroup>
+
+      <h:panelGroup rendered="#{authMB.hasRole('Advisor')}">
+        <details open="open" class="side-group"><summary>Tuyển sinh &amp; sinh viên</summary>
+          <h:link outcome="/staff/students" value="Danh sách sinh viên"/><h:link outcome="/staff/student-new" value="Thêm sinh viên"/>
+          <h:link outcome="/staff/roster" value="Danh sách lớp"/><h:link outcome="/advisor/classes" value="Lớp học"/>
+          <h:link outcome="/advisor/applications" value="Đơn đăng ký thi"/><h:link outcome="/advisor/enrollments" value="Ghi danh"/>
+        </details>
+        <details class="side-group"><summary>Tư vấn &amp; tài chính</summary>
+          <h:link outcome="/advisor/inquiries" value="Yêu cầu tư vấn"/><h:link outcome="/advisor/slots" value="Lịch tư vấn"/>
+          <h:link outcome="/staff/inquiry-stats" value="Thống kê tư vấn"/><h:link outcome="/advisor/payments" value="Thanh toán"/>
+          <h:link outcome="/advisor/receipt" value="Biên lai"/><h:link outcome="/advisor/overdue" value="Học phí quá hạn"/>
+          <h:link outcome="/advisor/recon" value="Đối soát thu tiền"/><h:link outcome="/staff/revenue" value="Doanh thu"/>
+        </details>
+        <details class="side-group"><summary>Thi &amp; báo cáo</summary>
+          <h:link outcome="/staff/exams" value="Kỳ thi"/><h:link outcome="/staff/exam-sessions" value="Phiên thi"/>
+          <h:link outcome="/staff/exam-day" value="Xếp chỗ &amp; điểm danh"/><h:link outcome="/advisor/exam-monitor" value="Giám sát thi"/>
+          <h:link outcome="/advisor/papers" value="Đề thi"/><h:link outcome="/advisor/results" value="Nhập kết quả"/>
+          <h:link outcome="/advisor/rechecks" value="Phúc khảo"/><h:link outcome="/staff/exam-stats" value="Thống kê thi"/>
+          <h:link outcome="/staff/course-reports" value="Báo cáo khóa học"/><h:link outcome="/staff/faculty-view" value="Giảng viên"/>
+          <h:link outcome="/staff/rooms-free" value="Phòng trống"/>
+        </details>
+      </h:panelGroup>
+    </aside>
+    <main class="main"><h:messages styleClass="msg" errorClass="err" globalOnly="true"/><ui:insert name="content"/></main>
+  </h:panelGroup>
+</div>
+</h:body></html>

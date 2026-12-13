@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Phiên thi Offline: xếp chỗ và điểm danh</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{examDayMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examDayMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu>
+<h:commandButton value="Xếp phiên thi, phòng và số ghế tự động" action="#{examDayMB.allocate}" styleClass="btn" rendered="#{examDayMB.exam != null}" style="margin-left:12px"/></h:form>
+<h:form styleClass="card" rendered="#{examDayMB.exam != null}"><h:dataTable value="#{examDayMB.sessions}" var="s" styleClass="t"><h:column><f:facet name="header">Ngày</f:facet>#{s.sessionDate}</h:column><h:column><f:facet name="header">Giờ</f:facet>#{s.startTime}-#{s.endTime}</h:column><h:column><f:facet name="header">Phòng</f:facet>#{s.room.roomName}</h:column><h:column><f:facet name="header">Giám thị</f:facet>#{s.invigilator.user.fullName}</h:column><h:column><h:commandButton value="Danh sách thí sinh" action="#{examDayMB.pick(s)}" styleClass="btn sec" immediate="true"/></h:column></h:dataTable></h:form>
+<h:form styleClass="card" rendered="#{examDayMB.session != null}"><h3>Phiên #{examDayMB.session.sessionDate} #{examDayMB.session.startTime}</h3>
+<h:panelGroup rendered="#{authMB.hasRole('Advisor')}"><h:inputText value="#{examDayMB.roll}" style="max-width:220px"/> <h:commandButton value="Điểm danh (quét QR)" action="#{examDayMB.present}" styleClass="btn"/> <h:commandButton value="Ghi nhận vắng" action="#{examDayMB.absent}" styleClass="btn del" onclick="return confirm('Ghi nhận các thí sinh chưa điểm danh là vắng?')"/></h:panelGroup>
+<h:dataTable value="#{examDayMB.rows}" var="a" styleClass="t"><h:column><f:facet name="header">Ghế</f:facet>#{a.seatNumber}</h:column><h:column><f:facet name="header">Số báo danh</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">Thí sinh</f:facet>#{a.student.user.fullName}</h:column><h:column><f:facet name="header">Điểm danh</f:facet>#{a.attendanceStatus}</h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

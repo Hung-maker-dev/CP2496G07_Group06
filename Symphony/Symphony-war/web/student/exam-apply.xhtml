@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Đăng ký thi</h1>
+<h:form id="fa" styleClass="card"><div class="grid">
+<h:outputLabel value="Kỳ thi đang mở"/><h:selectOneMenu value="#{examApplyMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn kỳ thi --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examApplyMB.openExams}" var="o" itemValue="#{o}" itemLabel="#{o.title} (#{o.mode}, lệ phí #{o.examType.examFee} USD)"/></h:selectOneMenu>
+<h:outputLabel value="Lớp muốn theo học"/><h:selectOneMenu value="#{examApplyMB.clazz}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn lớp --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examApplyMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.branch.branchName}, khai giảng #{o.startDate}"/></h:selectOneMenu>
+<h:outputLabel value="Phiên thi"/><h:selectOneMenu value="#{examApplyMB.session}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn phiên --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examApplyMB.sessions}" var="o" itemValue="#{o}" itemLabel="#{o.sessionDate} #{o.startTime}-#{o.endTime} (còn #{examApplyMB.left(o)} chỗ)"/></h:selectOneMenu>
+<span/><h:commandButton value="Nộp đơn đăng ký" action="#{examApplyMB.apply}" styleClass="btn"/></div></h:form>
+<h:form id="fp" styleClass="card"><h3>Nộp lệ phí thi</h3><div class="grid">
+<h:outputLabel value="Đơn cần nộp"/><h:selectOneMenu value="#{examApplyMB.target}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn đơn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examApplyMB.payable}" var="o" itemValue="#{o}" itemLabel="#{o.exam.title}"/></h:selectOneMenu>
+<h:outputLabel value="Hình thức"/><h:selectOneMenu value="#{examApplyMB.method}"><f:selectItem itemValue="Cash"/><f:selectItem itemValue="DD"/><f:selectItem itemValue="Cheque"/></h:selectOneMenu>
+<h:outputLabel value="Số biên lai / DD / Cheque"/><h:inputText value="#{examApplyMB.ref}"/><h:outputLabel value="Ngân hàng"/><h:inputText value="#{examApplyMB.bank}"/><h:outputLabel value="Chứng từ (URL)"/><h:inputText value="#{examApplyMB.proof}"/>
+<span/><h:commandButton value="Gửi lệ phí" action="#{examApplyMB.pay}" styleClass="btn"/></div></h:form>
+<h:form id="fm" styleClass="card"><h3>Đơn đăng ký của tôi</h3><h:dataTable value="#{examApplyMB.mine}" var="a" styleClass="t">
+<h:column><f:facet name="header">Kỳ thi</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">Trạng thái</f:facet><span class="badge">#{a.status}</span></h:column><h:column><f:facet name="header">Số báo danh</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">Lý do từ chối</f:facet>#{a.rejectReason}</h:column>
+<h:column><h:link outcome="/student/hall-ticket" value="Phiếu dự thi" rendered="#{a.status eq 'Accepted'}"><f:param name="id" value="#{a.applicationID}"/></h:link> <h:commandButton value="Hủy đơn" action="#{examApplyMB.cancel(a)}" styleClass="btn del" rendered="#{a.status eq 'PendingPayment'}" onclick="return confirm('Hủy đơn đăng ký này?')"/></h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

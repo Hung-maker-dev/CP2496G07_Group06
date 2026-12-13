@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">Duyệt đơn đăng ký thi và cấp số báo danh</ui:define><ui:define name="content">
+<h1>Duyệt đơn đăng ký thi và cấp số báo danh</h1>
+<h:form id="fs" styleClass="card"><h:inputText value="#{appReviewMB.keyword}" style="max-width:300px"/> <h:commandButton value="Tìm kiếm" action="#{appReviewMB.reload}" styleClass="btn sec"/></h:form>
+<h:form id="fe" styleClass="card" rendered="#{appReviewMB.item.applicationID != null}"><div class="grid"><h:outputLabel for="rejectReason" value="Lý do từ chối (nhập rồi bấm Lưu để từ chối đơn)"/><h:panelGroup><h:inputTextarea id="rejectReason" value="#{appReviewMB.item.rejectReason}" rows="3"/><h:message for="rejectReason" styleClass="msg"/></h:panelGroup><span/><h:panelGroup><h:commandButton value="Lưu" action="#{appReviewMB.save}" styleClass="btn"/> <h:commandButton value="Làm mới" action="#{appReviewMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></h:form>
+<h:form id="fl" styleClass="card"><h:dataTable value="#{appReviewMB.list}" var="i" styleClass="t"><h:column><f:facet name="header">Thí sinh</f:facet>#{i.student.user.fullName}</h:column><h:column><f:facet name="header">Kỳ thi</f:facet>#{i.exam.title}</h:column><h:column><f:facet name="header">Lớp</f:facet>#{i.clazz.classCode}</h:column><h:column><f:facet name="header">Trạng thái</f:facet>#{i.status}</h:column><h:column><f:facet name="header">Số báo danh</f:facet>#{i.rollNumber}</h:column><h:column><f:facet name="header">Chỗ ngồi</f:facet>#{i.seatNumber}</h:column><h:column><f:facet name="header">Lý do từ chối</f:facet>#{i.rejectReason}</h:column>
+<h:column><f:facet name="header">Thao tác</f:facet><h:commandButton value="Sửa" action="#{appReviewMB.edit(i)}" styleClass="btn sec" immediate="true"/> <h:commandButton value="Chấp nhận" action="#{appReviewMB.accept(i)}" styleClass="btn" rendered="#{i.status eq 'PendingPayment'}"/>
+</h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Đề thi đã công khai</h1>
+<h:form styleClass="card"><h:dataTable value="#{studentPaperMB.list}" var="a" styleClass="t"><h:column><f:facet name="header">Kỳ thi</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">Nộp lúc</f:facet>#{a.submittedAt}</h:column><h:column><h:commandButton value="Xem đề và đáp án" action="#{studentPaperMB.open(a)}" styleClass="btn sec"/></h:column></h:dataTable></h:form>
+<ui:repeat value="#{studentPaperMB.rows}" var="r"><div class="card"><b>Câu #{r[0]}</b> <span class="badge">#{r[4] ? 'Bạn làm đúng' : 'Bạn làm sai'}</span><p>#{r[1]}</p>
+<ui:repeat value="#{r[2]}" var="o"><div style="#{o.isCorrect ? 'font-weight:700;color:#006879' : ''}">#{o.isCorrect ? '✔' : '•'} #{o.optionText} #{String.valueOf(o.optionID) eq r[3] ? '(bạn chọn)' : ''}</div></ui:repeat></div></ui:repeat>
+</ui:define></ui:composition></html>

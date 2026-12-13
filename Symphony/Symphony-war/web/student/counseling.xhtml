@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Đặt lịch tư vấn</h1>
+<h:form id="fb" styleClass="card"><h3>Khung giờ còn trống</h3><h:dataTable value="#{bookMB.open}" var="s" styleClass="t">
+<h:column><f:facet name="header">Chi nhánh</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">Bắt đầu</f:facet>#{s.startTime}</h:column>
+<h:column><f:facet name="header">Kết thúc</f:facet>#{s.endTime}</h:column><h:column><f:facet name="header">Tư vấn viên</f:facet>#{s.advisor.fullName}</h:column>
+<h:column><h:commandButton value="Đặt lịch" action="#{bookMB.book(s)}" styleClass="btn"/></h:column></h:dataTable></h:form>
+<h:form id="fm" styleClass="card"><h3>Lịch hẹn của tôi</h3><h:dataTable value="#{bookMB.mine}" var="s" styleClass="t">
+<h:column><f:facet name="header">Chi nhánh</f:facet>#{s.branch.branchName}</h:column><h:column><f:facet name="header">Bắt đầu</f:facet>#{s.startTime}</h:column>
+<h:column><f:facet name="header">Trạng thái</f:facet>#{s.status}</h:column><h:column><f:facet name="header">Ghi chú</f:facet>#{s.counselingNote}</h:column>
+<h:column><h:commandButton value="Hủy / đổi lịch" action="#{bookMB.cancel(s)}" rendered="#{s.status eq 'Booked'}" styleClass="btn del" onclick="return confirm('Hủy lịch hẹn này?')"/></h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

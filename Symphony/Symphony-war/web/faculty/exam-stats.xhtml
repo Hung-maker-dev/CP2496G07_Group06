@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Thống kê kỳ thi</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{examStatsMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn kỳ thi --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{examStatsMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu></h:form>
+<h:panelGroup rendered="#{examStatsMB.exam != null}">
+<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>Đăng ký và dự thi</h3><p>Đã đăng ký: <b>#{examStatsMB.registered}</b> &#160; Được chấp nhận: <b>#{examStatsMB.accepted}</b> &#160; Có mặt: <b>#{examStatsMB.present}</b> &#160; Vắng: <b>#{examStatsMB.absent}</b></p></div>
+<div class="card"><h3>Điểm số (trung bình #{examStatsMB.average})</h3><h:dataTable value="#{examStatsMB.buckets}" var="b" styleClass="t"><h:column><f:facet name="header">Khoảng điểm</f:facet>#{b[0]}</h:column><h:column><f:facet name="header">Số thí sinh</f:facet>#{b[1]}</h:column></h:dataTable></div>
+<div class="card" style="#{authMB.hasRole('Faculty') ? 'display:none' : ''}"><h3>Xếp lớp đề xuất</h3><p>Basic: <b>#{examStatsMB.basic}</b> &#160; Advanced: <b>#{examStatsMB.advanced}</b></p></div>
+<div class="card" style="#{authMB.hasRole('Advisor') ? 'display:none' : ''}"><h3>Tỷ lệ đạt (thi cuối khóa)</h3><p><b>#{examStatsMB.passRate}</b></p></div></h:panelGroup>
+</ui:define></ui:composition></html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Tài liệu học tập</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{materialMB.cls}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn lớp --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{materialMB.myClasses}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName}"/></h:selectOneMenu></h:form><h:form id="fu" enctype="multipart/form-data" styleClass="card" rendered="#{authMB.hasRole('Faculty') and materialMB.cls != null}"><h3>Tải tài liệu từ máy tính</h3><div class="grid">
+<h:outputLabel for="t" value="Tiêu đề"/><h:panelGroup><h:inputText id="t" value="#{materialMB.title}"/></h:panelGroup>
+<h:outputLabel for="tp" value="Chủ đề"/><h:inputText id="tp" value="#{materialMB.topic}"/>
+<h:outputLabel for="fl" value="Tệp (tối đa 10 MB)"/><h:inputFile id="fl" value="#{materialMB.file}" pt:accept="#{materialMB.accept}"/>
+<span/><h:commandButton value="Tải lên" action="#{materialMB.upload}" styleClass="btn"/></div></h:form>
+<h:form id="fl2" styleClass="card"><h:dataTable value="#{materialMB.list}" var="m" styleClass="t"><h:column><f:facet name="header">Tiêu đề</f:facet>#{m.title}</h:column><h:column><f:facet name="header">Chủ đề</f:facet>#{m.topic}</h:column><h:column><f:facet name="header">Ngày tải</f:facet>#{m.uploadedAt}</h:column>
+<h:column><f:facet name="header">Tệp</f:facet><h:outputLink value="#{request.contextPath}/download"><f:param name="f" value="#{m.fileUrl}"/>#{materialMB.name(m.fileUrl)}</h:outputLink></h:column>
+<h:column><h:commandButton value="Xóa" action="#{materialMB.delete(m)}" styleClass="btn del" rendered="#{authMB.hasRole('Faculty')}" onclick="return confirm('Xóa tài liệu này?')"/></h:column></h:dataTable></h:form>
+</ui:define></ui:composition></html>

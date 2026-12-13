@@ -1,0 +1,66 @@
+//-------------------------- MAIN ----------------------------//
+//  Filename	:	PayTuitionMB.java
+//  Purpose		:	UC30.2 Pay Tuition Fees and UC30.3 View Payment History and Receipts (Student).
+//  Create date	:	12/12/2026
+//  Author		:	Symphony Team (cp2596g07_g06)
+//  Version		:	1.0
+//  Copyright	:	Symphony Limited
+
+package mypack.mbeans;
+
+import jakarta.ejb.EJB;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import mypack.ebeans.*;
+import mypack.sbeans.*;
+
+/** UC30.2 Pay Tuition Fees and UC30.3 View Payment History and Receipts (Student). */
+@Named("payMyMB")
+@ViewScoped
+public class PayTuitionMB implements Serializable {
+    @EJB private StudentFacade students;
+    @EJB private EnrollmentFacade enrollments;
+    @EJB private PaymentFacade payments;
+    @Inject private AuthMB auth;
+    private Enrollment enrollment;
+    private String method = "Cash", ref, bank, proof;
+    private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
+
+    private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
+    public List<Enrollment> getPayable() {
+        Student s = me(); if (s == null) return List.of();
+        return enrollments.findBy("student", s).stream().filter(e -> "Reserved".equals(e.getStatus())).toList();
+    }
+    public List<Payment> getHistory() {
+        Student s = me(); if (s == null) return List.of();
+        return payments.findBy("student", s).stream().sorted(Comparator.comparing(Payment::getPaymentID).reversed()).toList();
+    }
+    public String submit() {
+        Student s = me();
+        if (s == null || enrollment == null) { msg(false, "Vui lòng chọn đăng ký cần đóng học phí"); return null; }
+        Enrollment e = enrollments.find(enrollment.getEnrollmentID());
+        if (!e.getStudent().equals(s) || !"Reserved".equals(e.getStatus())) { msg(false, "Đăng ký này không thể thanh toán"); return null; }
+        if (!e.getPaymentDeadline().isAfter(LocalDateTime.now())) { msg(false, "Đã quá hạn đóng học phí (phải đóng trước ngày khai giảng ít nhất 1 ngày)"); return null; }
+        if (payments.findBy("enrollment", e).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Đã có thanh toán đang chờ xác nhận hoặc đã xác nhận cho đăng ký này"); return null; }
+        boolean needRef = !"Cash".equals(method);
+        if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và tên ngân hàng"); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
+        Payment p = new Payment(); p.setStudent(s); p.setBranch(e.getClazz().getBranch()); p.setFeeType("Tuition"); p.setEnrollment(e);
+        p.setAmount(e.getTuitionFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank); p.setProofUrl(proof == null || proof.isBlank() ? null : proof);
+        payments.create(p); enrollment = null; ref = bank = proof = null; method = "Cash";
+        msg(true, "Đã gửi thông tin thanh toán, chờ tư vấn viên xác nhận"); return null;
+    }
+    public Enrollment getEnrollment() { return enrollment; } public void setEnrollment(Enrollment v) { enrollment = v; }
+    public String getMethod() { return method; } public void setMethod(String v) { method = v; }
+    public String getRef() { return ref; } public void setRef(String v) { ref = v; }
+    public String getBank() { return bank; } public void setBank(String v) { bank = v; }
+    public String getProof() { return proof; } public void setProof(String v) { proof = v; }
+}

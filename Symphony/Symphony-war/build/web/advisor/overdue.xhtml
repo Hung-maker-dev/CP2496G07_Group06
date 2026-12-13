@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Đăng ký quá hạn đóng học phí</h1>
+<h:form styleClass="card"><h:inputText value="#{overdueMB.classCode}" style="max-width:240px"/> <h:commandButton value="Lọc theo mã lớp" action="#{overdueMB.search}" styleClass="btn sec"/> <h:link outcome="/advisor/enrollments" value="Giải phóng chỗ quá hạn"/></h:form>
+<div class="card"><h:dataTable value="#{overdueMB.rows}" var="e" styleClass="t"><h:column><f:facet name="header">Sinh viên</f:facet>#{e.student.user.fullName}</h:column><h:column><f:facet name="header">Email</f:facet>#{e.student.user.email}</h:column><h:column><f:facet name="header">Lớp</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">Học phí</f:facet>#{e.tuitionFee}</h:column><h:column><f:facet name="header">Quá hạn từ</f:facet>#{e.paymentDeadline}</h:column></h:dataTable></div>
+</ui:define></ui:composition></html>

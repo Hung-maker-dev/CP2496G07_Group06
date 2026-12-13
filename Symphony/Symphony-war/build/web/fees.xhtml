@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Học phí và lệ phí</h1>
+<div class="card"><h3>Lệ phí thi</h3><h:dataTable value="#{feeMB.examTypes}" var="t" styleClass="t"><h:column><f:facet name="header">Loại bài thi</f:facet>#{t.typeName}</h:column><h:column><f:facet name="header">Lệ phí (USD)</f:facet>#{t.examFee}</h:column></h:dataTable></div>
+<div class="card"><h3>Học phí theo cấp độ</h3><h:dataTable value="#{feeMB.levels}" var="l" styleClass="t"><h:column><f:facet name="header">Môn</f:facet>#{l.subject.subjectName}</h:column><h:column><f:facet name="header">Cấp độ</f:facet>#{l.level}</h:column><h:column><f:facet name="header">Học phí (USD)</f:facet>#{l.tuitionFee}</h:column><h:column><f:facet name="header">Thời lượng (tháng)</f:facet>#{l.durationMonths}</h:column></h:dataTable></div>
+<div class="card"><h3>Gói lab bổ sung</h3><p>Khi đăng ký: <b>#{feeMB.labAtRegistration}</b> USD &#160;|&#160; Sau khóa học: <b>#{feeMB.labAfterCourse}</b> USD</p></div>
+</ui:define></ui:composition></html>

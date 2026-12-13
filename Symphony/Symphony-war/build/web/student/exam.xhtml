@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Bài thi trực tuyến</h1>
+<h:form id="fl" styleClass="card" rendered="#{examTakeMB.current == null}"><h:dataTable value="#{examTakeMB.mine}" var="a" styleClass="t">
+<h:column><f:facet name="header">Kỳ thi</f:facet>#{a.exam.title}</h:column><h:column><f:facet name="header">Số báo danh</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">Hình thức</f:facet>#{a.exam.isAdaptive ? 'Thi thích ứng' : 'Thi thường'}</h:column>
+<h:column><f:facet name="header">Thời gian</f:facet>#{a.exam.examType.durationMinutes} phút</h:column>
+<h:column><h:commandButton value="#{a.startedAt == null ? 'Bắt đầu thi' : 'Tiếp tục'}" action="#{examTakeMB.start(a)}" styleClass="btn" rendered="#{examTakeMB.canStart(a)}" onclick="return confirm('Bắt đầu hoặc tiếp tục làm bài?')"/><h:outputText value="Đã nộp bài" rendered="#{a.submittedAt != null}"/></h:column></h:dataTable></h:form>
+<h:form id="fx" styleClass="card" rendered="#{examTakeMB.current != null}"><p>Câu #{examTakeMB.number} &#160;|&#160; Còn khoảng #{examTakeMB.minutesLeft} phút</p><h3>#{examTakeMB.current.content}</h3>
+<h:selectOneRadio value="#{examTakeMB.choice}" layout="pageDirection"><f:selectItems value="#{examTakeMB.choices}" var="o" itemValue="#{o.optionID}" itemLabel="#{o.optionText}"/></h:selectOneRadio><br/>
+<h:commandButton value="Trả lời và tiếp tục" action="#{examTakeMB.submit}" styleClass="btn"/></h:form>
+</ui:define></ui:composition></html>

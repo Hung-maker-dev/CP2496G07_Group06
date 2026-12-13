@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">Quản lý nội dung</ui:define><ui:define name="content">
+<h1>Quản lý nội dung</h1>
+<h:form id="ff" styleClass="card">
+  <h:selectOneMenu value="#{contentMB.type}" onchange="submit()" valueChangeListener="#{contentMB.typeChanged}" style="max-width:220px">
+    <f:selectItems value="#{contentMB.types}"/></h:selectOneMenu>
+  <h:inputText value="#{contentMB.keyword}" style="max-width:260px;margin-left:12px"/> <h:commandButton value="Tìm" action="#{contentMB.reload}" styleClass="btn sec"/>
+</h:form>
+<h:form id="fe" styleClass="card"><div class="grid">
+  <h:outputLabel for="te" value="Tiêu đề (EN)"/><h:panelGroup><h:inputText id="te" value="#{contentMB.item.titleEn}"/><h:message for="te" styleClass="msg"/></h:panelGroup>
+  <h:outputLabel for="tv" value="Tiêu đề (VI)"/><h:panelGroup><h:inputText id="tv" value="#{contentMB.item.titleVi}"/><h:message for="tv"/></h:panelGroup>
+  <h:outputLabel for="be" value="Nội dung (EN)"/><h:inputTextarea id="be" value="#{contentMB.item.bodyEn}" rows="3"/>
+  <h:outputLabel for="bv" value="Nội dung (VI)"/><h:inputTextarea id="bv" value="#{contentMB.item.bodyVi}" rows="3"/>
+  <h:outputLabel for="ca" value="Danh mục"/><h:panelGroup><h:inputText id="ca" value="#{contentMB.item.category}"/><h:message for="ca"/></h:panelGroup>
+  <h:outputLabel for="im" value="Ảnh (URL)"/><h:panelGroup><h:inputText id="im" value="#{contentMB.item.imageUrl}"/><h:message for="im"/></h:panelGroup>
+  <h:outputLabel for="do" value="Thứ tự hiển thị"/><h:panelGroup><h:inputText id="do" value="#{contentMB.item.displayOrder}" converterMessage="Thứ tự phải là số nguyên"/><h:message for="do"/></h:panelGroup>
+  <span/><h:panelGroup><h:commandButton value="Lưu" action="#{contentMB.save}" styleClass="btn"/> <h:commandButton value="Làm mới" action="#{contentMB.reset}" immediate="true" styleClass="btn sec"/></h:panelGroup></div></h:form>
+<h:form id="fl" styleClass="card"><h:dataTable value="#{contentMB.list}" var="i" styleClass="t">
+  <h:column><f:facet name="header">#</f:facet>#{i.displayOrder}</h:column>
+  <h:column><f:facet name="header">Tiêu đề</f:facet>#{i.titleEn}</h:column>
+  <h:column><f:facet name="header">Trạng thái</f:facet><span class="badge">#{i.status}</span></h:column>
+  <h:column><f:facet name="header">Thao tác</f:facet>
+    <h:commandButton value="Sửa" action="#{contentMB.edit(i)}" styleClass="btn sec" immediate="true"/>
+    <h:commandButton value="#{i.status eq 'Published' ? 'Gỡ' : 'Xuất bản'}" action="#{contentMB.toggle(i)}" styleClass="btn sec"/>
+    <h:commandButton value="Xóa" action="#{contentMB.delete(i)}" styleClass="btn del" onclick="return confirm('Bạn có chắc muốn xóa?')"/></h:column>
+</h:dataTable></h:form>
+</ui:define></ui:composition></html>

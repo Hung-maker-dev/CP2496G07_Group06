@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Báo cáo khóa học</h1>
+<h:form styleClass="card"><h:selectOneMenu value="#{courseReportMB.type}" onchange="submit()"><f:selectItems value="#{courseReportMB.types}"/></h:selectOneMenu>
+<h:outputLink value="#{request.contextPath}/admin/course-report-export" styleClass="btn sec" rendered="#{authMB.hasRole('Admin')}"><f:param name="r" value="#{courseReportMB.type}"/>Xuất CSV</h:outputLink></h:form>
+<div class="card"><table class="t"><ui:repeat value="#{courseReportMB.rows}" var="r" varStatus="st"><tr style="#{st.first ? 'font-weight:700' : ''}"><ui:repeat value="#{r}" var="c"><td>#{c}</td></ui:repeat></tr></ui:repeat></table></div>
+</ui:define></ui:composition></html>

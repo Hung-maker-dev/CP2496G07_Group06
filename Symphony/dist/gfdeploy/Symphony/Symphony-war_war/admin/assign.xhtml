@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Phân công giảng viên và phòng học</h1>
+<h:form styleClass="card"><div class="grid">
+<h:outputLabel value="Lớp"/><h:selectOneMenu value="#{assignMB.cls}" converter="entityConverter" onchange="submit()" valueChangeListener="#{assignMB.classChanged}"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.classes}" var="o" itemValue="#{o}" itemLabel="#{o.classCode} - #{o.subject.subjectName} (#{o.status})"/></h:selectOneMenu>
+<h:outputLabel value="Sĩ số / sức chứa lớp"/><h:outputText value="#{assignMB.enrolled} / #{assignMB.cls.capacity}" rendered="#{assignMB.cls != null}"/>
+<h:outputLabel value="Giảng viên (đúng môn, đang hoạt động)"/><h:selectOneMenu value="#{assignMB.faculty}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.faculties}" var="o" itemValue="#{o}" itemLabel="#{o.user.fullName}"/></h:selectOneMenu>
+<h:outputLabel value="Phòng (cùng chi nhánh, đủ sức chứa)"/><h:selectOneMenu value="#{assignMB.room}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{assignMB.rooms}" var="o" itemValue="#{o}" itemLabel="#{o.roomName} (#{o.capacity} chỗ)"/></h:selectOneMenu>
+<span/><h:commandButton value="Lưu phân công (kiểm tra trùng lịch)" action="#{assignMB.save}" styleClass="btn"/></div></h:form>
+</ui:define></ui:composition></html>

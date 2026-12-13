@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">Đăng ký</ui:define><ui:define name="content">
+<div class="card auth"><h1>Đăng ký tài khoản</h1>
+<h:form id="fr" rendered="#{!authMB.awaitingVerify}"><div class="grid">
+  <h:outputLabel for="fn" value="Họ và tên"/><h:panelGroup><h:inputText id="fn" value="#{authMB.regName}" required="true" requiredMessage="Vui lòng nhập họ tên"/><h:message for="fn"/></h:panelGroup>
+  <h:outputLabel for="em" value="Email"/><h:panelGroup><h:inputText id="em" value="#{authMB.regEmail}" required="true" requiredMessage="Vui lòng nhập email"/><h:message for="em"/></h:panelGroup>
+  <h:outputLabel for="ph" value="Số điện thoại"/><h:panelGroup><h:inputText id="ph" value="#{authMB.regPhone}" required="true" requiredMessage="Vui lòng nhập số điện thoại"/><h:message for="ph"/></h:panelGroup>
+  <h:outputLabel for="p1" value="Mật khẩu"/><h:panelGroup><h:inputSecret id="p1" value="#{authMB.regPassword}" required="true" requiredMessage="Vui lòng nhập mật khẩu"/><h:message for="p1"/></h:panelGroup>
+  <h:outputLabel for="p2" value="Nhập lại"/><h:panelGroup><h:inputSecret id="p2" value="#{authMB.regConfirm}" required="true" requiredMessage="Vui lòng nhập lại mật khẩu"/><h:message for="p2"/></h:panelGroup>
+  <span/><h:commandButton value="Đăng ký" action="#{authMB.register}" styleClass="btn"/></div></h:form>
+<h:form id="fv" rendered="#{authMB.awaitingVerify}"><p>Nhập mã xác nhận đã gửi tới #{authMB.regEmail}.</p>
+  <h:inputText id="vc" value="#{authMB.verifyCode}" required="true" requiredMessage="Vui lòng nhập mã"/><h:message for="vc"/><br/><br/>
+  <h:commandButton value="Xác nhận email" action="#{authMB.verify}" styleClass="btn"/></h:form></div>
+</ui:define></ui:composition></html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Đề thi</h1>
+<h:form styleClass="card" rendered="#{paperMB.canEdit}"><h3>Tạo đề theo cấu trúc (lấy ngẫu nhiên từ ngân hàng câu hỏi)</h3><div class="grid">
+<h:outputLabel value="Tiêu đề"/><h:inputText value="#{paperMB.title}"/>
+<h:outputLabel value="Môn học"/><h:selectOneMenu value="#{paperMB.subject}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{paperMB.subjects}" var="o" itemValue="#{o}" itemLabel="#{o.subjectName}"/></h:selectOneMenu>
+<h:outputLabel value="Loại bài thi"/><h:selectOneMenu value="#{paperMB.type}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{paperMB.types}" var="o" itemValue="#{o}" itemLabel="#{o.typeName}"/></h:selectOneMenu>
+<h:outputLabel value="Số câu Easy"/><h:inputText value="#{paperMB.NEasy}" converterMessage="Phải là số nguyên"/><h:outputLabel value="Số câu Medium"/><h:inputText value="#{paperMB.NMedium}" converterMessage="Phải là số nguyên"/><h:outputLabel value="Số câu Hard"/><h:inputText value="#{paperMB.NHard}" converterMessage="Phải là số nguyên"/>
+<span/><h:commandButton value="Tạo đề thi" action="#{paperMB.create}" styleClass="btn"/></div></h:form>
+<h:form styleClass="card"><h:dataTable value="#{paperMB.list}" var="p" styleClass="t"><h:column><f:facet name="header">Tiêu đề</f:facet>#{p.title}</h:column><h:column><f:facet name="header">Môn</f:facet>#{p.subject.subjectName}</h:column><h:column><f:facet name="header">Loại</f:facet>#{p.examType.typeName}</h:column><h:column><f:facet name="header">Công khai sau thi</f:facet>#{p.isPublished}</h:column>
+<h:column><h:commandButton value="Xem trước" action="#{paperMB.preview(p)}" styleClass="btn sec"/> <h:commandButton value="#{p.isPublished ? 'Hủy công khai' : 'Công khai'}" action="#{paperMB.publish(p)}" styleClass="btn sec" rendered="#{authMB.hasRole('Admin')}"/> <h:commandButton value="Xóa" action="#{paperMB.delete(p)}" styleClass="btn del" rendered="#{paperMB.canEdit}" onclick="return confirm('Xóa đề thi này?')"/></h:column></h:dataTable></h:form>
+<ui:repeat value="#{paperMB.preview}" var="q"><div class="card"><b>Câu #{q[0]} (#{q[2]} điểm)</b><p>#{q[1]}</p><ui:repeat value="#{q[3]}" var="o"><div>&#8226; #{o.optionText}</div></ui:repeat></div></ui:repeat>
+</ui:define></ui:composition></html>

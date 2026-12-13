@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Nhập kết quả thi</h1>
+<h:form id="fi" enctype="multipart/form-data" styleClass="card"><h3>Nhập từ Excel / CSV (chọn tệp từ máy tính)</h3><h:inputFile value="#{resultEntryMB.file}" pt:accept="#{resultEntryMB.accept}"/> <h:commandButton value="Nhập tệp" action="#{resultEntryMB.importFile}" styleClass="btn"/>
+<p>Cột: RollNumber, Score. Chọn kỳ thi trước khi nhập. Nếu có dòng sai thì không lưu điểm nào.</p></h:form>
+<h:form styleClass="card"><h:selectOneMenu value="#{resultEntryMB.exam}" converter="entityConverter" onchange="submit()"><f:selectItem itemLabel="-- Chọn kỳ thi --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{resultEntryMB.exams}" var="o" itemValue="#{o}" itemLabel="#{o.title}"/></h:selectOneMenu>
+<h:dataTable value="#{resultEntryMB.rows}" var="a" styleClass="t"><h:column><f:facet name="header">Số báo danh</f:facet>#{a.rollNumber}</h:column><h:column><f:facet name="header">Thí sinh</f:facet>#{a.student.user.fullName}</h:column>
+<h:column><f:facet name="header">Điểm</f:facet><h:inputText value="#{resultEntryMB.scores[a.applicationID]}" style="max-width:100px"/></h:column></h:dataTable><br/><h:commandButton value="Lưu kết quả" action="#{resultEntryMB.save}" styleClass="btn"/></h:form>
+</ui:define></ui:composition></html>

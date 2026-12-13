@@ -1,0 +1,295 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symphony Limited — Certification Subjects &amp; Comparison</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F8DC',
+        'on-success-container': '#0B461C',
+        'warning': '#8F4E00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8CC',
+        'on-warning-container': '#5C3000',
+        'light-primary': '#003441',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C5C',
+        'light-on-primary-container': '#D6F0F8',
+        'light-secondary': '#A04100',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE2D1',
+        'light-on-secondary-container': '#5E2300',
+        'light-tertiary': '#482700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E4D3',
+        'light-on-tertiary-container': '#482700',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F9F9FA',
+        'light-surface-dim': '#D9DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F5',
+        'light-surface-container': '#EDEEEF',
+        'light-surface-container-high': '#E7E8E9',
+        'light-surface-container-highest': '#E1E2E4',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DCE4E7',
+        'light-on-surface-variant': '#40484B',
+        'light-outline': '#70787C',
+        'light-outline-variant': '#C0C8CB',
+        'light-inverse-surface': '#2E3132',
+        'light-inverse-on-surface': '#F0F1F2',
+        'light-inverse-primary': '#9ACEE1',
+        'dark-primary': '#9ACEE1',
+        'dark-on-primary': '#003542',
+        'dark-primary-container': '#0F4C5C',
+        'dark-on-primary-container': '#D6F0F8',
+        'dark-secondary': '#FFB693',
+        'dark-on-secondary': '#562000',
+        'dark-secondary-container': '#7A3000',
+        'dark-on-secondary-container': '#FFDBCC',
+        'dark-tertiary': '#F3BC87',
+        'dark-on-tertiary': '#492901',
+        'dark-tertiary-container': '#623D13',
+        'dark-on-tertiary-container': '#FFDCBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111415',
+        'dark-on-background': '#E1E2E4',
+        'dark-surface': '#111415',
+        'dark-surface-dim': '#111415',
+        'dark-surface-bright': '#37393B',
+        'dark-surface-container-lowest': '#0C0F10',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333536',
+        'dark-on-surface': '#E1E2E4',
+        'dark-surface-variant': '#40484B',
+        'dark-on-surface-variant': '#C0C8CB',
+        'dark-outline': '#8A9295',
+        'dark-outline-variant': '#40484B',
+        'dark-inverse-surface': '#E1E2E4',
+        'dark-inverse-on-surface': '#2E3132',
+        'dark-inverse-primary': '#306576',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Public Visitor Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#top" class="flex items-center gap-gutter-sm text-light-primary">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">S</span>
+            <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Symphony Limited</span>
+          </a>
+          <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="#subjects" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5" data-design-text-token="label-lg">Subjects</a>
+            <a href="#classes" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Open Classes</a>
+            <a href="#exams" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Exams &amp; Fees</a>
+            <a href="#branches" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Branches</a>
+            <a href="#faqs" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">FAQs &amp; News</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex rounded border border-light-outline-variant bg-light-surface-container-low p-0.5">
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-md border border-light-outline-variant">EN</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-light-on-surface-variant font-label text-label-md">VI</button>
+          </div>
+          <button type="button" class="px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">Sign In</button>
+          <button type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Register Account</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="subjects" class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <section class="flex flex-col gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Browse, Filter &amp; Compare Subjects (UC11.1 / UC11.2)</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Filter certifications by category, level, branch, duration, and tuition fee, or inspect detailed topics and roadmaps.</p>
+        </div>
+
+        <!-- Multi-Criteria Filter Bar (UC11.1) -->
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-sm">
+          <input type="search" placeholder="Keyword or cert..." class="lg:col-span-2 rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+          <select class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option>Category: All</option><option>Database</option><option>Enterprise Java</option><option>Cloud</option></select>
+          <select class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option>Level: Basic &amp; Adv</option><option>Basic (6 mo)</option><option>Advanced (4 mo)</option></select>
+          <select class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option>Branch: All</option><option>District 1</option><option>Thu Duc</option><option>Hanoi</option></select>
+          <button type="button" class="rounded bg-light-primary text-light-on-primary font-label text-label-md px-4 py-2">Apply Filters</button>
+        </div>
+      </section>
+
+      <!-- Subject Detail & Roadmap (UC11.2) -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Featured Subject</span>
+            <span class="font-mono text-mono-md text-light-on-surface-variant">Code: CERT-ORA-19C</span>
+          </div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Oracle Database 19c OCA — Syllabus &amp; Roadmap</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Master relational architecture, SQL administration, RMAN backup/recovery, and AWR diagnostics. Entrance exam score determines Basic or Advanced entry.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-title text-title-md text-light-on-surface">Phase 1: Basic Track (6 Months)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">SQL Fundamentals, Storage Structures, User Security, Net Services.</p>
+              <p class="font-mono text-mono-md text-light-primary mt-2 tabular-nums">Fee: $6,000</p>
+            </div>
+            <div class="p-gutter-md rounded bg-light-surface-container-low border border-light-outline-variant">
+              <p class="font-title text-title-md text-light-on-surface">Phase 2: Advanced Track (4 Months)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">ASM Storage, RMAN Recovery, Data Guard, Performance Tuning.</p>
+              <p class="font-mono text-mono-md text-light-primary mt-2 tabular-nums">Fee: $4,275</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex flex-col justify-between gap-gutter-md">
+          <div>
+            <h3 class="font-title text-title-lg text-light-on-surface">Topic Breakdown</h3>
+            <ul class="mt-gutter-sm space-y-2 font-body text-body-md text-light-on-surface-variant">
+              <li>1. Database Instance &amp; Memory Architecture (12 hrs)</li>
+              <li>2. Managing Tablespaces, Redo &amp; Undo (16 hrs)</li>
+              <li>3. RMAN Point-in-Time Recovery Labs (20 hrs)</li>
+              <li>4. AWR / ASH Wait Event Diagnostics (16 hrs)</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Apply for Entrance Exam ($50)</button>
+        </div>
+      </section>
+
+      <!-- Side-by-Side Subject Comparison Table (UC11.2) -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface">Compare Subjects Side-by-Side (UC11.2)</h2>
+        <div class="overflow-x-auto border border-light-outline-variant rounded">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <th class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Criteria</th>
+                <th class="px-gutter-md py-3 font-title text-title-md text-light-primary">Oracle Database 19c OCA</th>
+                <th class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">Java SE 17 Developer OCP</th>
+                <th class="px-gutter-md py-3 font-title text-title-md text-light-on-surface">AWS Solutions Architect</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Basic Fee &amp; Duration</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$6,000 · 6 months</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$5,400 · 6 months</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$5,800 · 6 months</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Advanced Fee &amp; Duration</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$4,275 · 4 months</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$3,950 · 4 months</td>
+                <td class="px-gutter-md py-3 font-mono text-mono-md tabular-nums">$4,100 · 4 months</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Branches Available</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">District 1, Thu Duc, Hanoi</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">District 1, Hanoi</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">Thu Duc, District 1</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Lab Access</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">Oracle Cluster Lab (until 21:00)</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">Dev Workstation Lab (until 21:00)</td>
+                <td class="px-gutter-md py-3 font-body text-body-md">Cloud Sandbox Lab (until 21:00)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-md">
+      <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Symphony Limited · Certification Catalog</span>
+        <span class="font-mono text-mono-md text-light-on-surface-variant">EN / VI Supported</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

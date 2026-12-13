@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>Thống kê yêu cầu tư vấn</h1><div class="card"><b>Tổng:</b> #{inquiryStatsMB.total} &#160; <b>Tỷ lệ chuyển thành thí sinh:</b> #{inquiryStatsMB.rate}%</div>
+<div class="card"><h:dataTable value="#{inquiryStatsMB.byStatus}" var="r" styleClass="t"><h:column><f:facet name="header">Trạng thái</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+<div class="card"><h:dataTable value="#{inquiryStatsMB.byBranch}" var="r" styleClass="t"><h:column><f:facet name="header">Chi nhánh</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+<div class="card"><h:dataTable value="#{inquiryStatsMB.byMonth}" var="r" styleClass="t"><h:column><f:facet name="header">Tháng</f:facet>#{r.key}</h:column><h:column><f:facet name="header">Số lượng</f:facet>#{r.value}</h:column></h:dataTable></div>
+</ui:define></ui:composition></html>

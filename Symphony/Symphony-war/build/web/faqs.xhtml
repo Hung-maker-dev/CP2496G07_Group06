@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="content">
+<h1>#{langMB.t('faqTitle')}</h1>
+<h:form><h:inputText value="#{publicMB.keyword}" pt:placeholder="Tìm câu hỏi..." xmlns:pt="jakarta.faces.passthrough" style="max-width:360px"/> <h:commandButton value="#{langMB.t('search')}" styleClass="btn"/></h:form><br/>
+<ui:repeat value="#{publicMB.faqs}" var="q"><div class="card"><b>#{langMB.pick(q.titleEn, q.titleVi)}</b> <span class="badge">#{q.category}</span><p>#{langMB.pick(q.bodyEn, q.bodyVi)}</p></div></ui:repeat>
+</ui:define></ui:composition></html>

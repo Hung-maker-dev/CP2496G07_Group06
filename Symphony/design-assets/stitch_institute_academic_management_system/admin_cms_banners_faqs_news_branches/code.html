@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symphony Limited — Admin CMS (Banners, FAQs, News &amp; Branches)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3F8DC',
+        'on-success-container': '#0B461C',
+        'warning': '#8F4E00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFE8CC',
+        'on-warning-container': '#5C3000',
+        'light-primary': '#003441',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F4C5C',
+        'light-on-primary-container': '#D6F0F8',
+        'light-secondary': '#A04100',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE2D1',
+        'light-on-secondary-container': '#5E2300',
+        'light-tertiary': '#482700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E4D3',
+        'light-on-tertiary-container': '#482700',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FA',
+        'light-on-background': '#191C1D',
+        'light-surface': '#F9F9FA',
+        'light-surface-dim': '#D9DADB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F5',
+        'light-surface-container': '#EDEEEF',
+        'light-surface-container-high': '#E7E8E9',
+        'light-surface-container-highest': '#E1E2E4',
+        'light-on-surface': '#191C1D',
+        'light-surface-variant': '#DCE4E7',
+        'light-on-surface-variant': '#40484B',
+        'light-outline': '#70787C',
+        'light-outline-variant': '#C0C8CB',
+        'light-inverse-surface': '#2E3132',
+        'light-inverse-on-surface': '#F0F1F2',
+        'light-inverse-primary': '#9ACEE1',
+        'dark-primary': '#9ACEE1',
+        'dark-on-primary': '#003542',
+        'dark-primary-container': '#0F4C5C',
+        'dark-on-primary-container': '#D6F0F8',
+        'dark-secondary': '#FFB693',
+        'dark-on-secondary': '#562000',
+        'dark-secondary-container': '#7A3000',
+        'dark-on-secondary-container': '#FFDBCC',
+        'dark-tertiary': '#F3BC87',
+        'dark-on-tertiary': '#492901',
+        'dark-tertiary-container': '#623D13',
+        'dark-on-tertiary-container': '#FFDCBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111415',
+        'dark-on-background': '#E1E2E4',
+        'dark-surface': '#111415',
+        'dark-surface-dim': '#111415',
+        'dark-surface-bright': '#37393B',
+        'dark-surface-container-lowest': '#0C0F10',
+        'dark-surface-container-low': '#191C1D',
+        'dark-surface-container': '#1D2021',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333536',
+        'dark-on-surface': '#E1E2E4',
+        'dark-surface-variant': '#40484B',
+        'dark-on-surface-variant': '#C0C8CB',
+        'dark-outline': '#8A9295',
+        'dark-outline-variant': '#40484B',
+        'dark-inverse-surface': '#E1E2E4',
+        'dark-inverse-on-surface': '#2E3132',
+        'dark-inverse-primary': '#306576',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.03em', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Admin Console Shell Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-xl">
+          <a href="#admin-analytics" class="flex items-center gap-gutter-sm text-light-primary">
+            <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-title-md">S</span>
+            <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Symphony Limited</span>
+          </a>
+          <nav aria-label="Admin navigation" class="hidden md:flex items-center gap-gutter-lg">
+            <a href="#admin-analytics" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Analytics Dashboard</a>
+            <a href="#admin-users" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Users &amp; System</a>
+            <a href="#admin-cms" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-5" data-design-text-token="label-lg">CMS &amp; Branches</a>
+            <a href="#admin-academics" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary py-5" data-design-text-token="label-lg">Academics &amp; Ops</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container border border-light-outline-variant font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Admin · Global</span>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-md">Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="admin-cms" class="flex-1 max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <section>
+        <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface">Website CMS &amp; Branch Management (UC05–UC08)</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant mt-1">Manage bilingual EN/VI Banners, FAQs, News/Info Pages (About Us, Why Join, How to Join), and Campus Branches with full CRUD forms.</p>
+      </section>
+
+      <!-- Banner & News Bilingual CRUD (UC05.2–05.6 & UC07.2–07.6) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <article class="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-light-on-surface">Home Banners &amp; News List (UC05.2 / UC07.2)</h2>
+            <select class="rounded border border-light-outline-variant px-2.5 py-1 font-body text-body-sm"><option>Type: All</option><option>Banner</option><option>News</option><option>Info Page</option></select>
+          </div>
+          <div class="divide-y divide-light-outline-variant border border-light-outline-variant rounded">
+            <div class="p-3 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md">Q1 2027 Intake Banner (EN / VI)</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Order #1 · Published</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant font-label text-label-md">Unpublish</button>
+                <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant text-light-error font-label text-label-md">Delete</button>
+              </div>
+            </div>
+            <div class="p-3 flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-title text-title-md">Info Page: How to Join (EN / VI)</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Draft · Last edited Dec 10</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" class="px-2.5 py-1 rounded bg-light-primary text-light-on-primary font-label text-label-md">Publish</button>
+                <button type="button" class="px-2.5 py-1 rounded border border-light-outline-variant font-label text-label-md">Edit</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bilingual Banner / News Create & Edit Form (UC05.3–05.4 / UC07.3–07.4) -->
+        <article class="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface">Bilingual Banner / Page Editor Form (EN &amp; VI)</h2>
+          <form class="flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">English Title</span>
+                <input type="text" value="Q1 2027 Intake Open" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Vietnamese Title</span>
+                <input type="text" value="Tuyển sinh Q1 2027" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Display Order</span>
+                <input type="number" value="1" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Image Asset Path</span>
+                <input type="text" value="hero_campus_lab.jpg" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+              </label>
+            </div>
+            <div class="flex items-center gap-gutter-sm pt-1">
+              <button type="button" class="px-4 py-2 rounded border border-light-outline-variant font-label text-label-md">Save as Draft</button>
+              <button type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Save &amp; Publish</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <!-- FAQ CRUD Form (UC06.2–06.5) & Branch CRUD Form (UC08.2–08.5) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <article class="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface">FAQ CRUD Form (UC06.2–06.5)</h2>
+          <form class="flex flex-col gap-gutter-sm">
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Category</span>
+                <select class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option>Exams &amp; Placement</option><option>Fees &amp; Labs</option></select>
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Sort Order</span>
+                <input type="number" value="1" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+              </label>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md">Question (EN / VI)</span>
+              <input type="text" value="How does entrance exam placement work?" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md">Answer</span>
+              <textarea rows="2" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">Entrance exam scores suggest Basic or Advanced; advisors confirm final enrollment.</textarea>
+            </label>
+            <button type="button" class="self-start px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Save FAQ</button>
+          </form>
+        </article>
+
+        <article class="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-light-on-surface">Branch CRUD Form (UC08.2–08.5)</h2>
+          <form class="flex flex-col gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md">Branch Name</span>
+              <input type="text" value="District 1 Main Campus (HCMC)" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-md">Address</span>
+              <input type="text" value="142 Nguyen Thi Minh Khai, District 1" class="rounded border border-light-outline-variant px-3 py-2 font-body text-body-sm">
+            </label>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Telephone</span>
+                <input type="tel" value="+84 28 3822 4100" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-md">Opening Hours</span>
+                <input type="text" value="08:00 - 21:00" class="rounded border border-light-outline-variant px-3 py-2 font-mono text-mono-md">
+              </label>
+            </div>
+            <div class="flex items-center gap-gutter-sm pt-1">
+              <button type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Save Branch</button>
+              <button type="button" class="px-4 py-2 rounded border border-light-outline-variant text-light-error font-label text-label-md">Delete Branch</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+    </main>
+
+    <footer class="bg-light-surface-container-lowest border-t border-light-outline-variant py-gutter-md">
+      <div class="max-w-7xl mx-auto px-page-margin flex items-center justify-between">
+        <span class="font-body text-body-sm text-light-on-surface-variant">Symphony Limited · Admin Console</span>
+        <span class="font-mono text-mono-md text-light-on-surface-variant">Global Scope</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>
