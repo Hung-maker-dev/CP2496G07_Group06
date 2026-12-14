@@ -4,8 +4,8 @@
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <h1>Thống kê doanh thu</h1>
 <h:form styleClass="card"><div class="grid">
-<h:outputLabel value="Từ ngày (yyyy-MM-dd)"/><h:inputText value="#{revenueMB.from}" converterMessage="Ngày không hợp lệ"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
-<h:outputLabel value="Đến ngày"/><h:inputText value="#{revenueMB.to}" converterMessage="Ngày không hợp lệ"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="Từ ngày (yyyy-MM-dd)"/><h:inputText value="#{revenueMB.from}" converterMessage="Ngày không hợp lệ" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="Đến ngày"/><h:inputText value="#{revenueMB.to}" converterMessage="Ngày không hợp lệ" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
 <h:outputLabel value="Nhóm theo"/><h:selectOneMenu value="#{revenueMB.group}"><f:selectItem itemLabel="Ngày" itemValue="day"/><f:selectItem itemLabel="Tháng" itemValue="month"/><f:selectItem itemLabel="Năm" itemValue="year"/></h:selectOneMenu>
 <h:outputLabel value="Loại phí"/><h:selectOneMenu value="#{revenueMB.feeType}"><f:selectItem itemLabel="Tất cả" itemValue=""/><f:selectItem itemValue="ExamFee"/><f:selectItem itemValue="Tuition"/><f:selectItem itemValue="LabPackage"/></h:selectOneMenu>
 <h:outputLabel value="Chi nhánh"/><h:selectOneMenu value="#{revenueMB.branch}" converter="entityConverter"><f:selectItem itemLabel="Tất cả" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{revenueMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>

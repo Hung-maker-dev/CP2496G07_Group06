@@ -26,15 +26,12 @@ import mypack.sbeans.*;
 @ViewScoped
 public class ExamApplyMB implements Serializable {
     @EJB private ExamFacade exams;
-    @EJB private ExamClassFacade examClasses;
-    @EJB private ClazzFacade classes;
     @EJB private ExamSessionFacade sessions;
     @EJB private ExamApplicationFacade apps;
     @EJB private PaymentFacade payments;
     @EJB private StudentFacade students;
     @Inject private AuthMB auth;
     private Exam exam;
-    private Clazz clazz;
     private ExamSession session;
     private ExamApplication target;
     private String method = "Cash", ref, bank, proof;
@@ -47,11 +44,7 @@ public class ExamApplyMB implements Serializable {
         Student s = me(); if (s == null) return List.of();
         LocalDateTime now = LocalDateTime.now();
         Set<Integer> applied = apps.findBy("student", s).stream().filter(ExamApplyMB::live).map(a -> a.getExam().getExamID()).collect(Collectors.toSet());
-        return exams.findBy("status", "Open").stream().filter(e -> e.getRegistrationStart() != null && !now.isBefore(e.getRegistrationStart()) && !now.isAfter(e.getRegistrationEnd()) && !applied.contains(e.getExamID())).toList();
-    }
-    public List<Clazz> getClasses() {
-        if (exam == null) return List.of();
-        return examClasses.findBy("examID", exam.getExamID()).stream().map(ec -> classes.find(ec.getClassID())).filter(c -> "Open".equals(c.getStatus())).toList();
+        return exams.findBy("status", "Open").stream().filter(e -> e.getRegistrationStart() != null && e.getRegistrationEnd() != null && !now.isBefore(e.getRegistrationStart()) && !now.isAfter(e.getRegistrationEnd()) && !applied.contains(e.getExamID())).toList();
     }
     public long left(ExamSession x) { return x.getCapacity() - apps.findBy("examSession", x).stream().filter(ExamApplyMB::live).count(); }
     public List<ExamSession> getSessions() { return exam == null ? List.of() : sessions.findBy("exam", exam).stream().filter(x -> left(x) > 0).toList(); }
@@ -64,21 +57,26 @@ public class ExamApplyMB implements Serializable {
     public String apply() {
         Student s = me();
         if (s == null || exam == null) { msg(false, "Vui lòng chọn kỳ thi"); return null; }
-        Exam e = exams.find(exam.getExamID()); LocalDateTime now = LocalDateTime.now();
-        if (!"Open".equals(e.getStatus()) || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Kỳ thi không còn trong thời gian đăng ký"); return null; }
+        Exam e = exam.getExamID() == null ? null : exams.find(exam.getExamID()); LocalDateTime now = LocalDateTime.now();
+        if (e == null || !"Open".equals(e.getStatus()) || e.getRegistrationStart() == null || e.getRegistrationEnd() == null
+                || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Kỳ thi không còn trong thời gian đăng ký"); return null; }
         List<ExamApplication> old = apps.findBy("student", s).stream().filter(a -> a.getExam().equals(e)).toList();
         if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, "Bạn đã đăng ký kỳ thi này"); return null; }
         if ("Offline".equals(e.getMode()) && session == null) { msg(false, "Vui lòng chọn phiên thi"); return null; }
-        if (session != null && left(session) <= 0) { msg(false, "Phiên thi đã hết chỗ"); return null; }
-        if (!getClasses().isEmpty() && clazz == null) { msg(false, "Vui lòng chọn lớp muốn theo học"); return null; }
+        if ("Offline".equals(e.getMode())) {
+            ExamSession selectedSession = session == null || session.getExamSessionID() == null ? null : sessions.find(session.getExamSessionID());
+            if (selectedSession == null || selectedSession.getExam() == null || !e.equals(selectedSession.getExam())) { msg(false, "Phiên thi không hợp lệ với kỳ thi đã chọn"); return null; }
+            session = selectedSession;
+            if (left(selectedSession) <= 0) { msg(false, "Phiên thi đã hết chỗ"); return null; }
+        } else if (session != null) { msg(false, "Kỳ thi trực tuyến không sử dụng phiên thi tại phòng"); return null; }
         ExamApplication a = old.isEmpty() ? new ExamApplication() : old.get(0);
-        a.setExam(e); a.setStudent(s); a.setClazz(clazz); a.setExamSession(session); a.setRejectReason(null); a.setStatus("PendingPayment");
+        a.setExam(e); a.setStudent(s); a.setClazz(null); a.setExamSession(session); a.setRejectReason(null); a.setStatus("PendingPayment");
         if (a.getApplicationID() == null) apps.create(a); else a = apps.edit(a);
         if (e.getExamType().getExamFee().signum() == 0) {
             a.setStatus("Accepted"); a.setRollNumber(String.format("R%03d%05d", e.getExamID(), a.getApplicationID())); apps.edit(a);
             msg(true, "Kỳ thi miễn lệ phí: đã được chấp nhận, số báo danh " + a.getRollNumber());
         } else msg(true, "Đã gửi đơn. Vui lòng nộp lệ phí thi " + e.getExamType().getExamFee() + " USD");
-        exam = null; clazz = null; session = null; return null;
+        exam = null; session = null; return null;
     }
 
     public String pay() {
@@ -99,8 +97,7 @@ public class ExamApplyMB implements Serializable {
         if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, "Không thể hủy đơn này"); return null; }
         a.setStatus("Cancelled"); apps.edit(a); msg(true, "Đã hủy đơn đăng ký"); return null;
     }
-    public Exam getExam() { return exam; } public void setExam(Exam v) { exam = v; }
-    public Clazz getClazz() { return clazz; } public void setClazz(Clazz v) { clazz = v; }
+    public Exam getExam() { return exam; } public void setExam(Exam v) { exam = v; session = null; }
     public ExamSession getSession() { return session; } public void setSession(ExamSession v) { session = v; }
     public ExamApplication getTarget() { return target; } public void setTarget(ExamApplication v) { target = v; }
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }

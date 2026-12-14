@@ -7,7 +7,7 @@
 <h:outputLabel value="Môn học"/><h:inputText value="#{classPublicMB.keyword}"/>
 <h:outputLabel value="Cấp độ"/><h:selectOneMenu value="#{classPublicMB.level}"><f:selectItem itemLabel="Tất cả" itemValue=""/><f:selectItem itemValue="Basic"/><f:selectItem itemValue="Advanced"/></h:selectOneMenu>
 <h:outputLabel value="Chi nhánh"/><h:selectOneMenu value="#{classPublicMB.branch}" converter="entityConverter"><f:selectItem itemLabel="Tất cả" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{classPublicMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<h:outputLabel value="Khai giảng từ (yyyy-MM-dd)"/><h:inputText value="#{classPublicMB.startFrom}" converterMessage="Ngày phải có dạng yyyy-MM-dd"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="Khai giảng từ (yyyy-MM-dd)"/><h:inputText value="#{classPublicMB.startFrom}" converterMessage="Ngày phải có dạng yyyy-MM-dd" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
 <span/><h:commandButton value="Lọc" action="#{classPublicMB.search}" styleClass="btn"/></div></h:form>
 <div class="card"><h:dataTable value="#{classPublicMB.classes}" var="c" styleClass="t">
 <h:column><f:facet name="header">Lớp</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">Môn</f:facet>#{c.subject.subjectName}</h:column><h:column><f:facet name="header">Cấp độ</f:facet>#{c.level}</h:column>

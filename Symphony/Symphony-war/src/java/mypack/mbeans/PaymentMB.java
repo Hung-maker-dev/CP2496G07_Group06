@@ -33,7 +33,7 @@ public class PaymentMB extends CrudBase<Payment> {
     }
 
     @Inject private AuthMB auth;
-    @EJB private EnrollmentFacade enrollments;
+    @EJB private PaymentWorkflow workflow;
     @Override protected void beforeSave(Payment p) {
         if (!"Pending".equals(p.getStatus())) throw new IllegalArgumentException("Chỉ xử lý được thanh toán đang chờ xác nhận");
         if (p.getRejectReason() == null || p.getRejectReason().isBlank()) throw new IllegalArgumentException("Vui lòng nhập lý do từ chối");
@@ -41,17 +41,8 @@ public class PaymentMB extends CrudBase<Payment> {
     }
     public String confirm(Payment i) {
         try {
-            Payment p = facade.find(i.getPaymentID());
-            if (!"Pending".equals(p.getStatus())) { msg(false, "Thanh toán đã được xử lý"); return null; }
-            if ("Tuition".equals(p.getFeeType())) {
-                Enrollment e = p.getEnrollment();
-                if (e == null || !"Reserved".equals(e.getStatus())) { msg(false, "Đăng ký không còn ở trạng thái giữ chỗ (có thể đã bị hủy)"); return null; }
-                e.setStatus("Enrolled"); e.setEnrolledAt(java.time.LocalDateTime.now()); enrollments.edit(e);
-            }
-            java.time.LocalDateTime now = java.time.LocalDateTime.now();
-            p.setStatus("Confirmed"); p.setConfirmedBy(auth.getUser()); p.setConfirmedAt(now);
-            p.setReceiptNo("RC" + now.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd")) + String.format("%05d", p.getPaymentID())); p.setReceiptIssuedAt(now);
-            facade.edit(p); msg(true, "Đã xác nhận, số biên lai " + p.getReceiptNo());
+            Payment p = workflow.confirm(i.getPaymentID(), auth.getUser());
+            msg(true, "Đã xác nhận, số biên lai " + p.getReceiptNo());
         } catch (Exception ex) { msg(false, "Không thể xác nhận: " + ex.getMessage()); }
         reload(); return null;
     }

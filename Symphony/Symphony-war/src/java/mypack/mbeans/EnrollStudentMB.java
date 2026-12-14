@@ -36,12 +36,18 @@ public class EnrollStudentMB implements Serializable {
 
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
     private static boolean active(Enrollment e) { return "Reserved".equals(e.getStatus()) || "Enrolled".equals(e.getStatus()); }
+    private static boolean resultAvailable(ExamApplication a) {
+        return Boolean.TRUE.equals(a.getExam().getResultsPublished())
+                || ("Online".equals(a.getExam().getMode()) && a.getSubmittedAt() != null);
+    }
 
     /** Published results of the logged-in candidate. */
     public List<ExamResult> getResults() {
         Student s = me(); if (s == null) return List.of();
         List<ExamResult> out = new ArrayList<>();
-        for (ExamApplication a : apps.findBy("student", s)) if (Boolean.TRUE.equals(a.getExam().getResultsPublished())) out.addAll(results.findBy("application", a));
+        for (ExamApplication a : apps.findBy("student", s)) {
+            if ("Entrance".equals(a.getExam().getExamType().getTypeName()) && resultAvailable(a)) out.addAll(results.findBy("application", a));
+        }
         return out;
     }
     public long seats(Clazz c) { return c.getCapacity() - enrollments.findBy("clazz", c).stream().filter(EnrollStudentMB::active).count(); }
@@ -53,8 +59,16 @@ public class EnrollStudentMB implements Serializable {
     public SubjectLevel fee(Clazz c) { return levels.findBy("subject", c.getSubject()).stream().filter(l -> l.getLevel().equals(c.getLevel())).findFirst().orElse(null); }
 
     public String request(ExamResult r, Clazz c) {
-        Student s = me(); Clazz cl = classes.find(c.getClassID());
+        if (r == null || c == null || r.getResultID() == null || c.getClassID() == null) { msg(false, "Vui lòng chọn kết quả và lớp học hợp lệ"); return null; }
+        Student s = me(); ExamResult result = results.find(r.getResultID()); Clazz cl = classes.find(c.getClassID());
         if (s == null) { msg(false, "Không tìm thấy hồ sơ sinh viên"); return null; }
+        if (result == null || cl == null || !result.getApplication().getStudent().equals(s)
+                || !resultAvailable(result.getApplication())
+                || result.getSuggestedLevel() == null
+                || !result.getApplication().getExam().getPaper().getSubject().equals(cl.getSubject())
+                || !result.getSuggestedLevel().equals(cl.getLevel())) {
+            msg(false, "Kết quả không đủ điều kiện để đăng ký lớp đã chọn"); return null;
+        }
         if (!"Open".equals(cl.getStatus()) || seats(cl) <= 0) { msg(false, "Lớp đã đóng đăng ký hoặc hết chỗ"); return null; }
         List<Enrollment> mine = enrollments.findBy("student", s);
         if (mine.stream().anyMatch(e -> active(e) && e.getClazz().getSubject().equals(cl.getSubject()))) { msg(false, "Bạn đã có đăng ký còn hiệu lực cho môn học này"); return null; }
@@ -67,7 +81,7 @@ public class EnrollStudentMB implements Serializable {
         Enrollment e = mine.stream().filter(x -> x.getClazz().equals(cl)).findFirst().orElse(null);
         if (e != null && !"Cancelled".equals(e.getStatus())) { msg(false, "Bạn đã đăng ký lớp này"); return null; }
         if (e == null) { e = new Enrollment(); e.setStudent(s); e.setClazz(cl); }
-        e.setApplication(r.getApplication()); e.setTuitionFee(l.getTuitionFee()); e.setStatus("Reserved"); e.setPaymentDeadline(deadline);
+        e.setApplication(result.getApplication()); e.setTuitionFee(l.getTuitionFee()); e.setStatus("Reserved"); e.setPaymentDeadline(deadline);
         if (e.getEnrollmentID() == null) enrollments.create(e); else enrollments.edit(e);
         msg(true, "Đã giữ chỗ. Vui lòng đóng học phí trước " + deadline.toLocalDate()); return null;
     }

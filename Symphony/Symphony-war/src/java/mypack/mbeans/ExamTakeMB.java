@@ -34,8 +34,8 @@ public class ExamTakeMB implements Serializable {
     @EJB private ExamPaperQuestionFacade paperQs;
     @EJB private QuestionFacade questions;
     @EJB private QuestionOptionFacade options;
-    @EJB private ExamResultFacade results;
     @EJB private SubjectLevelFacade levels;
+    @EJB private ExamSubmissionWorkflow submissionWorkflow;
     @Inject private AuthMB auth;
     private ExamApplication app;
     private Question current;
@@ -110,18 +110,20 @@ public class ExamTakeMB implements Serializable {
                 ? BigDecimal.valueOf(AdaptiveEngine.score(theta())).multiply(max).divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP)
                 : g.stream().map(a -> a.getMarkAwarded() == null ? BigDecimal.ZERO : a.getMarkAwarded()).reduce(BigDecimal.ZERO, BigDecimal::add);
         sc = sc.max(BigDecimal.ZERO).min(max);
-        app.setSubmittedAt(LocalDateTime.now()); app = apps.edit(app);
-        if (results.findBy("application", app).isEmpty()) {
-            ExamResult r = new ExamResult(); r.setApplication(app); r.setScore(sc);
-            String type = ex.getExamType().getTypeName();
-            if ("Entrance".equals(type)) {
-                SubjectLevel adv = levels.findBy("subject", ex.getPaper().getSubject()).stream().filter(l -> "Advanced".equals(l.getLevel())).findFirst().orElse(null);
-                r.setSuggestedLevel(adv != null && sc.compareTo(adv.getMinPlacementScore()) >= 0 ? "Advanced" : "Basic");
-            }
-            if ("Final".equals(type) && ex.getExamType().getPassMark() != null) r.setIsPassed(sc.compareTo(ex.getExamType().getPassMark()) >= 0);
-            results.create(r);
+        String type = ex.getExamType().getTypeName();
+        String suggestedLevel = null;
+        if ("Entrance".equals(type)) {
+            SubjectLevel adv = levels.findBy("subject", ex.getPaper().getSubject()).stream().filter(l -> "Advanced".equals(l.getLevel())).findFirst().orElse(null);
+            suggestedLevel = adv != null && sc.compareTo(adv.getMinPlacementScore()) >= 0 ? "Advanced" : "Basic";
         }
-        current = null; app = null; msg(true, "Đã nộp bài. Kết quả sẽ hiển thị khi được công bố."); return null;
+        Boolean passed = "Final".equals(type) && ex.getExamType().getPassMark() != null
+                ? sc.compareTo(ex.getExamType().getPassMark()) >= 0 : null;
+        submissionWorkflow.submit(app.getApplicationID(), sc, suggestedLevel, passed);
+        boolean entranceOnline = "Online".equals(ex.getMode()) && "Entrance".equals(ex.getExamType().getTypeName());
+        current = null; app = null;
+        msg(true, entranceOnline ? "Đã nộp bài. Điểm và cấp độ đề xuất đã sẵn sàng trong mục Ghi danh."
+                : "Đã nộp bài. Kết quả sẽ hiển thị khi được công bố.");
+        return null;
     }
     public Question getCurrent() { return current; }
     public int getNumber() { return number; }

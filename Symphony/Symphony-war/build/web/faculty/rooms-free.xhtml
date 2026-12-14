@@ -4,7 +4,7 @@
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <h1>Phòng trống</h1>
 <h:form styleClass="card"><div class="grid"><h:outputLabel value="Chi nhánh"/><h:selectOneMenu value="#{roomFreeMB.branch}" converter="entityConverter"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{roomFreeMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<h:outputLabel value="Ngày (yyyy-MM-dd)"/><h:inputText value="#{roomFreeMB.date}" converterMessage="Ngày phải có dạng yyyy-MM-dd"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="Ngày (yyyy-MM-dd)"/><h:inputText value="#{roomFreeMB.date}" converterMessage="Ngày phải có dạng yyyy-MM-dd" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
 <h:outputLabel value="Từ giờ (HH:mm)"/><h:inputText value="#{roomFreeMB.start}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
 <h:outputLabel value="Đến giờ (HH:mm)"/><h:inputText value="#{roomFreeMB.end}" converterMessage="Giờ phải có dạng HH:mm"><f:convertDateTime type="localTime" pattern="HH:mm"/></h:inputText>
 <span/><h:commandButton value="Tìm phòng trống" action="#{roomFreeMB.search}" styleClass="btn"/></div></h:form>

@@ -6,13 +6,13 @@
 <h:form id="fe">
 <ui:repeat value="#{enrollStudentMB.results}" var="r"><div class="card">
 <h3>#{r.application.exam.title}</h3><p>Điểm: <b>#{r.score}</b> &#160; Cấp độ đề xuất: <span class="badge">#{r.suggestedLevel}</span></p>
-<p>Phúc khảo: <b>#{r.recheckStatus}</b> #{r.recheckNote}</p><h:panelGroup rendered="#{r.recheckStatus eq 'None'}"><h:inputText value="#{enrollStudentMB.reason}" style="max-width:360px"/> <h:commandButton value="Yêu cầu phúc khảo" action="#{enrollStudentMB.requestRecheck(r)}" styleClass="btn sec"/></h:panelGroup><h:dataTable value="#{enrollStudentMB.eligible(r)}" var="c" styleClass="t" rendered="#{not empty enrollStudentMB.eligible(r)}">
+<p>Phúc khảo: <b>#{r.recheckStatus}</b> #{r.recheckNote}</p><h:panelGroup rendered="#{r.recheckStatus eq 'None' and r.application.exam.resultsPublished}"><h:inputText value="#{enrollStudentMB.reason}" style="max-width:360px"/> <h:commandButton value="Yêu cầu phúc khảo" action="#{enrollStudentMB.requestRecheck(r)}" styleClass="btn sec"/></h:panelGroup><h:dataTable value="#{enrollStudentMB.eligible(r)}" var="c" styleClass="t" rendered="#{not empty enrollStudentMB.eligible(r)}">
 <h:column><f:facet name="header">Lớp</f:facet>#{c.classCode}</h:column><h:column><f:facet name="header">Chi nhánh</f:facet>#{c.branch.branchName}</h:column>
 <h:column><f:facet name="header">Khai giảng</f:facet>#{c.startDate}</h:column><h:column><f:facet name="header">Học phí (USD)</f:facet>#{enrollStudentMB.fee(c).tuitionFee}</h:column>
 <h:column><f:facet name="header">Chỗ trống</f:facet>#{enrollStudentMB.seats(c)}</h:column>
 <h:column><h:commandButton value="Đăng ký" action="#{enrollStudentMB.request(r, c)}" styleClass="btn"/></h:column></h:dataTable>
 <h:outputText value="Hiện chưa có lớp phù hợp còn chỗ." rendered="#{empty enrollStudentMB.eligible(r)}"/></div></ui:repeat>
-<h:outputText value="Chưa có kết quả thi đầu vào được công bố." rendered="#{empty enrollStudentMB.results}"/></h:form>
+<h:outputText value="Chưa có kết quả thi đầu vào khả dụng. Kết quả thi online sẽ hiện tại đây sau khi nộp bài." rendered="#{empty enrollStudentMB.results}"/></h:form>
 <h:form id="fm" styleClass="card"><h3>Tình trạng ghi danh của tôi</h3><h:dataTable value="#{enrollStudentMB.mine}" var="e" styleClass="t">
 <h:column><f:facet name="header">Lớp</f:facet>#{e.clazz.classCode}</h:column><h:column><f:facet name="header">Môn</f:facet>#{e.clazz.subject.subjectName}</h:column>
 <h:column><f:facet name="header">Học phí</f:facet>#{e.tuitionFee}</h:column><h:column><f:facet name="header">Hạn đóng</f:facet>#{e.paymentDeadline}</h:column>
