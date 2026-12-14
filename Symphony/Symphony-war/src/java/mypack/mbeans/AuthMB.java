@@ -38,7 +38,7 @@ public class AuthMB implements Serializable {
     private static final java.util.Map<String, long[]> FAILS = new java.util.concurrent.ConcurrentHashMap<>();
     private String next, reason;
 
-    private static String home(String role) { return "Admin".equals(role) ? "/admin/content?faces-redirect=true&type=Banner" : "/index?faces-redirect=true"; }
+    private static String home(String role) { return "/dashboard?faces-redirect=true"; }
 
     public String login() {
         String key = email.trim().toLowerCase();
@@ -74,7 +74,7 @@ public class AuthMB implements Serializable {
     public void redirectIfLoggedIn() throws java.io.IOException {
         if (user == null) return;
         jakarta.faces.context.ExternalContext ec = FacesContext.getCurrentInstance().getExternalContext();
-        ec.redirect(ec.getRequestContextPath() + ("Admin".equals(user.getRole()) ? "/admin/content.xhtml?type=Banner" : "/index.xhtml"));
+        ec.redirect(ec.getRequestContextPath() + "/dashboard.xhtml");
     }
     public String getNext() { return next; } public void setNext(String n) { next = n; }
     public String getReason() { return reason; } public void setReason(String r) { reason = r; }

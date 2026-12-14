@@ -65,4 +65,18 @@
     nbproject/build-impl.xml file. 
 
     -->
+    <target name="-post-compile">
+        <mkdir dir="${dist.dir}"/>
+        <jar jarfile="${dist.dir}/Symphony-common.jar">
+            <fileset dir="${build.classes.dir}" includes="mypack/ebeans/**"/>
+            <fileset dir="${build.classes.dir}" includes="META-INF/persistence.xml"/>
+        </jar>
+        <delete dir="${build.classes.dir}/mypack/ebeans"/>
+        <delete file="${build.classes.dir}/META-INF/persistence.xml"/>
+    </target>
+
+    <target name="-post-dist" if="dist.ear.dir">
+        <mkdir dir="${dist.ear.dir}/lib"/>
+        <copy file="${dist.dir}/Symphony-common.jar" todir="${dist.ear.dir}/lib"/>
+    </target>
 </project>

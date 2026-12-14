@@ -2,7 +2,116 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
     <ui:composition template="/template.xhtml"><ui:define name="content">
-            <ui:repeat value="#{publicMB.banners}" var="b"><div class="hero"><h1 style="color:#fff">#{langMB.pick(b.titleEn, b.titleVi)}</h1><p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p></div></ui:repeat>
-            <h1>#{langMB.t('news')}</h1>
-            <ui:repeat value="#{publicMB.news}" var="n"><div class="card"><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p></div></ui:repeat>
+            <div class="home-page">
+                <section class="home-hero-grid">
+                    <article class="hero hero-feature">
+                        <ui:repeat value="#{publicMB.banners}" var="b" begin="0" end="0">
+                            <div class="hero-copy">
+                                <span class="hero-kicker">Đào tạo CNTT - Symphony Limited</span>
+                                <h1>#{langMB.pick(b.titleEn, b.titleVi)}</h1>
+                                <p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p>
+                                <div class="hero-actions">
+                                    <h:link outcome="/subjects" value="Khám phá khóa học" styleClass="btn"/>
+                                    <h:link outcome="/classes" value="Xem lớp đang mở" styleClass="btn sec"/>
+                                </div>
+                            </div>
+                        </ui:repeat>
+                        <h:panelGroup rendered="#{empty publicMB.banners}" layout="block" styleClass="hero-copy">
+                            <span class="hero-kicker">Đào tạo CNTT - Symphony Limited</span>
+                            <h1>Khởi đầu sự nghiệp công nghệ với khóa học phù hợp</h1>
+                            <p>Chọn khóa học, thi đầu vào và ghi danh vào lớp phù hợp tại chi nhánh gần bạn.</p>
+                            <div class="hero-actions">
+                                <h:link outcome="/subjects" value="Khám phá khóa học" styleClass="btn"/>
+                                <h:link outcome="/classes" value="Xem lớp đang mở" styleClass="btn sec"/>
+                            </div>
+                        </h:panelGroup>
+                    </article>
+                    <aside class="portal-quick-card">
+                        <div>
+                            <span class="section-kicker">Bắt đầu nhanh</span>
+                            <h2>Từ đăng ký đến lớp học</h2>
+                            <div class="steps-list">
+                                <div class="step-row"><span>01</span><p>Chọn môn học và lớp phù hợp</p></div>
+                                <div class="step-row"><span>02</span><p>Đăng ký và hoàn tất kỳ thi đầu vào</p></div>
+                                <div class="step-row"><span>03</span><p>Xác nhận cấp độ Basic hoặc Advanced</p></div>
+                                <div class="step-row"><span>04</span><p>Thanh toán học phí và bắt đầu học</p></div>
+                            </div>
+                        </div>
+                        <div class="quick-links">
+                            <h:link outcome="/result" value="Tra cứu kết quả thi" styleClass="quick-link"/>
+                            <h:link outcome="/verify" value="Xác minh chứng chỉ" styleClass="quick-link"/>
+                            <h:link outcome="/inquiry" value="Đặt lịch tư vấn" styleClass="quick-link"/>
+                        </div>
+                    </aside>
+                </section>
+
+                <section id="catalog" class="catalog-section">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">Chương trình đào tạo</span><h1>Khóa học nổi bật</h1><p>So sánh học phí, thời lượng và chọn lộ trình phù hợp.</p></div>
+                        <h:link outcome="/subjects" value="Tất cả khóa học" styleClass="text-link"/>
+                    </div>
+                    <div class="product-grid">
+                        <ui:repeat value="#{publicMB.subjects}" var="s">
+                            <article class="product-card">
+                                <div class="product-card-head"><span class="badge">#{empty s.category ? 'Chương trình CNTT' : s.category}</span><span class="product-code">#{s.subjectCode}</span></div>
+                                <h2>#{s.subjectName}</h2>
+                                <p>#{empty s.description ? 'Lộ trình đào tạo có cấp độ Basic và Advanced, kèm kỳ thi đầu vào để tư vấn xếp lớp.' : s.description}</p>
+                                <div class="product-meta">
+                                    <div><span>Học phí Basic</span><strong>#{publicMB.getBasicLevelFee(s.subjectID)} USD</strong></div>
+                                    <div><span>Thời lượng</span><strong>#{publicMB.getBasicLevelDuration(s.subjectID)} tháng</strong></div>
+                                </div>
+                                <h:link outcome="/subjects" value="Xem chi tiết khóa học" styleClass="btn sec product-action">
+                                    <f:param name="subjectId" value="#{s.subjectID}"/>
+                                </h:link>
+                            </article>
+                        </ui:repeat>
+                    </div>
+                    <h:panelGroup layout="block" rendered="#{empty publicMB.subjects}" styleClass="empty-state"><h2>Chưa có khóa học công khai</h2><p>Thông tin khóa học sẽ hiển thị khi được xuất bản.</p></h:panelGroup>
+                </section>
+
+                <section id="open-classes" class="catalog-section">
+                    <div class="section-heading">
+                        <div><span class="section-kicker">Lịch khai giảng</span><h1>Lớp đang mở</h1><p>Chọn lớp theo môn học, cấp độ và chi nhánh.</p></div>
+                        <h:link outcome="/classes" value="Tất cả lớp học" styleClass="text-link"/>
+                    </div>
+                    <div class="product-grid class-grid">
+                        <ui:repeat value="#{publicMB.openClasses}" var="c">
+                            <article class="product-card class-card">
+                                <div class="product-card-head"><span class="badge">#{c.level}</span><span class="product-code">#{c.classCode}</span></div>
+                                <h2>#{c.subject.subjectName}</h2>
+                                <p><b>Chi nhánh:</b> #{c.branch.branchName}</p>
+                                <div class="product-meta">
+                                    <div><span>Khai giảng</span><strong>#{c.startDate}</strong></div>
+                                    <div><span>Sức chứa</span><strong>#{c.capacity} học viên</strong></div>
+                                </div>
+                                <h:link outcome="/classes" value="Xem thông tin lớp" styleClass="btn sec product-action"/>
+                            </article>
+                        </ui:repeat>
+                    </div>
+                    <h:panelGroup layout="block" rendered="#{empty publicMB.openClasses}" styleClass="empty-state"><h2>Chưa có lớp đang mở</h2><p>Danh sách lớp sẽ cập nhật khi trung tâm mở đăng ký.</p></h:panelGroup>
+                </section>
+
+                <section id="branches" class="discovery-strip">
+                    <div class="discovery-grid">
+                        <div>
+                            <div class="section-heading"><div><span class="section-kicker">Gần bạn</span><h2>Chi nhánh</h2></div><h:link outcome="/branches" value="Xem bản đồ" styleClass="text-link"/></div>
+                            <div class="branch-list">
+                                <ui:repeat value="#{publicMB.branches}" var="branch">
+                                    <article class="branch-card"><h3>#{branch.branchName}</h3><p>#{branch.address}</p><a href="tel:#{branch.phone}">#{branch.phone}</a></article>
+                                </ui:repeat>
+                            </div>
+                            <h:panelGroup layout="block" rendered="#{empty publicMB.branches}" styleClass="empty-state"><p>Thông tin chi nhánh sẽ được cập nhật sớm.</p></h:panelGroup>
+                        </div>
+                        <h:panelGroup layout="block" rendered="#{not empty publicMB.news or not empty publicMB.faqs}">
+                            <div class="section-heading"><div><span class="section-kicker">Thông tin</span><h2>Tin tức &amp; câu hỏi thường gặp</h2></div></div>
+                            <h:panelGroup layout="block" rendered="#{not empty publicMB.news}" styleClass="news-list">
+                                <ui:repeat value="#{publicMB.news}" var="n"><article class="news-item"><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p></article></ui:repeat>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" rendered="#{not empty publicMB.faqs}" styleClass="faq-list">
+                                <ui:repeat value="#{publicMB.faqs}" var="faq"><details><summary>#{langMB.pick(faq.titleEn, faq.titleVi)}</summary><p>#{langMB.pick(faq.bodyEn, faq.bodyVi)}</p></details></ui:repeat>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </div>
+                </section>
+            </div>
         </ui:define></ui:composition></html>

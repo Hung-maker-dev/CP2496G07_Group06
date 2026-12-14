@@ -9,6 +9,9 @@
 package mypack.mbeans;
 
 import jakarta.ejb.EJB;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import java.io.Serializable;
@@ -29,6 +32,19 @@ public class SubjectPublicMB implements Serializable {
     private Integer maxMonths;
     private Subject selected;
     private Map<Integer, Boolean> sel = new HashMap<>();
+
+    @PostConstruct
+    public void init() {
+        String id = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("subjectId");
+        if (id == null || id.isBlank()) return;
+        try {
+            Subject subject = subjects.find(Integer.valueOf(id));
+            if (subject != null && "Published".equals(subject.getStatus())) selected = subject;
+        } catch (NumberFormatException ex) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, "Mã môn học không hợp lệ", null));
+        }
+    }
 
     private List<Subject> published() { return subjects.findBy("status", "Published"); }
 

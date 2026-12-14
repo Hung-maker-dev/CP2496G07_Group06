@@ -6,9 +6,29 @@
   <title><ui:insert name="title">Symphony Limited</ui:insert></title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-  <h:outputStylesheet name="css/symphony.css"/>
+  <link rel="stylesheet" href="#{resource['css/symphony.css']}?v=3"/>
 </h:head>
 <h:body>
+<script type="text/javascript">
+// Keep the selected navigation item visible after redirects and reloads.
+(function () {
+  function markActive() {
+    var path = window.location.pathname;
+    var links = document.querySelectorAll('.side a, .topnav a');
+    for (var i = 0; i &lt; links.length; i++) {
+      var link = links[i];
+      var href = link.getAttribute('href');
+      if (href &amp;&amp; href !== '#' &amp;&amp; path.indexOf(href) !== -1) {
+        link.classList.add('active');
+        var group = link.closest('details');
+        if (group) group.open = true;
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markActive);
+  else markActive();
+})();
+</script>
 <div class="app-shell">
   <header class="topbar">
     <h:link outcome="/index" styleClass="brand">
@@ -62,8 +82,9 @@
     </h:panelGroup>
   </header>
 
-  <h:panelGroup layout="block" styleClass="workspace">
-    <aside class="side" rendered="#{authMB.loggedIn and !authMB.hasRole('Student')}">
+  <h:panelGroup layout="block" styleClass="#{authMB.loggedIn ? 'workspace' : 'workspace public-workspace'}">
+    <h:panelGroup layout="block" styleClass="side" rendered="#{authMB.loggedIn}">
+      <h:link outcome="/dashboard" value="Dashboard" styleClass="#{facesContext.viewRoot.viewId eq '/dashboard.xhtml' ? 'active' : ''} side-profile"/>
       <h:link outcome="/profile" value="Hồ sơ cá nhân" styleClass="side-profile"/>
       <h:link outcome="/calendar" value="Lịch của tôi"/>
 
@@ -143,7 +164,22 @@
           <h:link outcome="/staff/rooms-free" value="Phòng trống"/>
         </details>
       </h:panelGroup>
-    </aside>
+      <h:panelGroup rendered="#{authMB.hasRole('Student')}">
+        <details open="open" class="side-group"><summary>Học tập</summary>
+          <h:link outcome="/student/my-classes" value="Lớp của tôi"/><h:link outcome="/student/attendance" value="Điểm danh"/>
+          <h:link outcome="/student/materials" value="Tài liệu"/><h:link outcome="/student/assignments" value="Bài tập"/>
+          <h:link outcome="/student/evaluation" value="Đánh giá khóa học"/><h:link outcome="/student/final" value="Kết quả cuối khóa"/>
+        </details>
+        <details class="side-group"><summary>Thi</summary>
+          <h:link outcome="/student/exam" value="Bài thi trực tuyến"/><h:link outcome="/student/exam-apply" value="Đăng ký thi"/>
+          <h:link outcome="/student/hall-ticket" value="Phiếu dự thi"/><h:link outcome="/student/exam-paper" value="Đề thi công khai"/>
+        </details>
+        <details class="side-group"><summary>Ghi danh &amp; tài chính</summary>
+          <h:link outcome="/student/enroll" value="Ghi danh"/><h:link outcome="/student/payments" value="Thanh toán học phí"/>
+          <h:link outcome="/student/receipt" value="Biên lai"/><h:link outcome="/student/certificates" value="Chứng chỉ"/>
+        </details>
+      </h:panelGroup>
+    </h:panelGroup>
     <main class="main"><h:messages styleClass="msg" errorClass="err" globalOnly="true"/><ui:insert name="content"/></main>
   </h:panelGroup>
 </div>

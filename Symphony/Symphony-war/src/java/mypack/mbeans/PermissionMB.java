@@ -49,5 +49,39 @@ public class PermissionMB implements Serializable {
     }
     public List<String> getRoles() { return List.of("Student", "Faculty", "Advisor", "Admin"); }
     public List<RolePermission> getRows() { return rows; }
+    public String functionName(String code) {
+        return switch (code) {
+            case "UC03" -> "Quản lý tài khoản và phân quyền";
+            case "UC04" -> "Hồ sơ sinh viên";
+            case "UC05" -> "Banner";
+            case "UC06" -> "Câu hỏi thường gặp";
+            case "UC07" -> "Tin tức";
+            case "UC08" -> "Chi nhánh";
+            case "UC09" -> "Tư vấn";
+            case "UC10" -> "Cấu hình và sao lưu";
+            case "UC11" -> "Môn học và cấp độ";
+            case "UC12" -> "Lớp học";
+            case "UC13" -> "Ghi danh";
+            case "UC14" -> "Hoạt động học tập";
+            case "UC15" -> "Kết quả và chứng chỉ";
+            case "UC16" -> "Báo cáo khóa học";
+            case "UC17" -> "Ngân hàng câu hỏi";
+            case "UC18" -> "Loại bài thi";
+            case "UC19" -> "Đề thi";
+            case "UC20" -> "Kỳ thi và phiên thi";
+            case "UC21" -> "Đăng ký thi";
+            case "UC22" -> "Thi trực tuyến";
+            case "UC23" -> "Kết quả thi và xếp lớp";
+            case "UC24" -> "Thống kê thi";
+            case "UC25" -> "Hồ sơ giảng viên";
+            case "UC26" -> "Phân công giảng dạy";
+            case "UC27" -> "Phòng học";
+            case "UC28" -> "Thời khóa biểu";
+            case "UC29" -> "Lab và thư viện";
+            case "UC30" -> "Học phí và thanh toán";
+            case "UC31" -> "Báo cáo tổng hợp";
+            default -> code;
+        };
+    }
     public String getRole() { return role; } public void setRole(String r) { role = r; }
 }

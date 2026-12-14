@@ -11,6 +11,7 @@ package mypack.sbeans;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import java.util.List;
 import mypack.ebeans.ContentItem;
 
 @Stateless
@@ -22,6 +23,15 @@ public class ContentItemFacade extends AbstractFacade<ContentItem> {
     public ContentItemFacade() { super(ContentItem.class); }
 
     @Override protected EntityManager getEntityManager() { return em; }
+
+    public List<ContentItem> findPublishedByType(String type) {
+        return em.createQuery(
+                "SELECT c FROM ContentItem c WHERE c.contentType = :type AND c.status = :status ORDER BY c.displayOrder",
+                ContentItem.class)
+                .setParameter("type", type)
+                .setParameter("status", "Published")
+                .getResultList();
+    }
 
     @Override
     public long countReferences(Object id) {

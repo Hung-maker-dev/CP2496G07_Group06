@@ -9,6 +9,9 @@
                 <library dirs="100">
                     <file>${reference.Symphony-ejb.dist}</file>
                 </library>
+                <library dirs="100">
+                    <file>${reference.Symphony-ejb.model}</file>
+                </library>
             </web-module-libraries>
             <web-module-additional-libraries/>
             <source-roots>

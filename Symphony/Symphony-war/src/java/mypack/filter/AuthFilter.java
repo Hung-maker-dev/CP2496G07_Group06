@@ -29,7 +29,7 @@ import mypack.sbeans.RolePermissionFacade;
  * 4) the permission matrix (UC03.7): a non-admin role whose "view" right is cleared for the function is refused (403);
  * 5) protected pages are sent with no-store so the Back button after logout shows nothing.
  */
-@WebFilter(urlPatterns = {"/admin/*", "/advisor/*", "/faculty/*", "/student/*", "/staff/*", "/profile.xhtml", "/calendar.xhtml"})
+@WebFilter(urlPatterns = {"/admin/*", "/advisor/*", "/faculty/*", "/student/*", "/staff/*", "/profile.xhtml", "/calendar.xhtml", "/dashboard.xhtml"})
 public class AuthFilter implements Filter {
     @EJB private AppUserFacade users;
     @EJB private RolePermissionFacade perms;
@@ -143,7 +143,8 @@ public class AuthFilter implements Filter {
         AppUser u = users.find(uid);
         if (u == null || !"Active".equals(u.getStatus()) || !role.equals(u.getRole())) { s.invalidate(); toLogin(r, p, "locked"); return; }
         String path = r.getServletPath(), area = path.split("/")[1];
-        boolean ok = (area.equals("profile.xhtml") || area.equals("calendar.xhtml")) || (area.equals("staff") ? role.equals("Admin") || role.equals("Advisor") : area.equalsIgnoreCase(role.toString()));
+        boolean ok = area.equals("dashboard.xhtml") || area.equals("profile.xhtml") || area.equals("calendar.xhtml")
+                || (area.equals("staff") ? role.equals("Admin") || role.equals("Advisor") : area.equalsIgnoreCase(role.toString()));
         if (!ok) { p.sendError(403); return; }
         String code = FUNCTION.get(path.substring(1).replace(".xhtml", ""));
         if (code != null && !"Admin".equals(role)) {

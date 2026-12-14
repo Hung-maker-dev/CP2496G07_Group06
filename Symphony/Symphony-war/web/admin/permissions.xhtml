@@ -4,7 +4,7 @@
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <h1>Ma trận phân quyền</h1>
 <h:form styleClass="card"><h:selectOneMenu value="#{permMB.role}" onchange="submit()" valueChangeListener="#{permMB.roleChanged}" style="max-width:240px"><f:selectItems value="#{permMB.roles}"/></h:selectOneMenu>
-<h:dataTable value="#{permMB.rows}" var="p" styleClass="t"><h:column><f:facet name="header">Chức năng</f:facet>#{p.functionCode}</h:column>
+<h:dataTable value="#{permMB.rows}" var="p" styleClass="t"><h:column><f:facet name="header">Chức năng</f:facet><strong>#{permMB.functionName(p.functionCode)}</strong></h:column>
 <h:column><f:facet name="header">Xem</f:facet><h:selectBooleanCheckbox value="#{p.canView}"/></h:column><h:column><f:facet name="header">Tạo</f:facet><h:selectBooleanCheckbox value="#{p.canCreate}"/></h:column>
 <h:column><f:facet name="header">Sửa</f:facet><h:selectBooleanCheckbox value="#{p.canUpdate}"/></h:column><h:column><f:facet name="header">Xóa</f:facet><h:selectBooleanCheckbox value="#{p.canDelete}"/></h:column>
 <h:column><f:facet name="header">Chỉ dữ liệu chi nhánh</f:facet><h:selectBooleanCheckbox value="#{p.branchScoped}"/></h:column></h:dataTable><br/>

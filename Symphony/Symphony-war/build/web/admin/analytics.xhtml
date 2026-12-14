@@ -8,10 +8,10 @@
   <h:outputLink value="#{request.contextPath}/admin/analytics-export" styleClass="btn sec"><f:param name="r" value="#{analyticsMB.type}"/>Xuất báo cáo</h:outputLink></h:form>
 </section>
 <section class="kpi-grid">
-  <article class="kpi"><div class="kpi-label">Doanh thu năm</div><div class="kpi-value">842.500.000 đ</div><div class="kpi-note">Tăng 14,2% so với kỳ trước</div></article>
-  <article class="kpi"><div class="kpi-label">Sinh viên đang học</div><div class="kpi-value">1.284</div><div class="kpi-note">Toàn bộ chi nhánh</div></article>
-  <article class="kpi"><div class="kpi-label">Tỷ lệ đậu kỳ thi</div><div class="kpi-value">88,6%</div><div class="kpi-note">Điểm trung bình 79,4 / 100</div></article>
-  <article class="kpi"><div class="kpi-label">Sử dụng phòng &amp; lab</div><div class="kpi-value">82,4%</div><div class="kpi-note">Khung giờ cao điểm: 18:00–21:00</div></article>
+  <article class="kpi"><div class="kpi-label">Doanh thu đã xác nhận</div><div class="kpi-value">#{analyticsMB.confirmedRevenue} USD</div><div class="kpi-note">Tổng thanh toán Confirmed</div></article>
+  <article class="kpi"><div class="kpi-label">Sinh viên đang học</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div><div class="kpi-note">Ghi danh Enrolled hoặc Completed</div></article>
+  <article class="kpi"><div class="kpi-label">Tỷ lệ đậu kỳ thi</div><div class="kpi-value">#{analyticsMB.passRate}</div><div class="kpi-note">#{analyticsMB.resultCount} kết quả đã ghi nhận</div></article>
+  <article class="kpi"><div class="kpi-label">Sử dụng lab</div><div class="kpi-value">#{analyticsMB.labSeats == 0 ? '0,0%' : analyticsMB.labBookings * 100 / analyticsMB.labSeats}</div><div class="kpi-note">#{analyticsMB.labBookings} lượt đặt / #{analyticsMB.labSeats} chỗ</div></article>
 </section>
 <section class="chart-grid">
   <article class="chart-card"><h2>Doanh thu theo tháng</h2><p class="kpi-note">Học phí, thi và gói lab</p>

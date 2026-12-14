@@ -15,18 +15,33 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.List;
 import mypack.util.AnalyticsService;
+import mypack.sbeans.*;
+import java.math.BigDecimal;
 
 /** UC31.1-31.3 analytics dashboard and reports (Admin); UC31.4 export is the CSV link. */
 @Named("analyticsMB")
 @ViewScoped
 public class AnalyticsMB implements Serializable {
     @EJB private AnalyticsService service;
+    @EJB private EnrollmentFacade enrollments;
+    @EJB private ExamResultFacade examResults;
+    @EJB private PaymentFacade payments;
+    @EJB private LabBookingFacade labBookings;
+    @EJB private LabSlotFacade labSlots;
     private String type = "funnel";
     public List<SelectItem> getTypes() {
         return List.of(new SelectItem("funnel", "Phễu tuyển sinh: tư vấn → thi → ghi danh → chứng chỉ"), new SelectItem("revenue", "Doanh thu theo tháng"), new SelectItem("classes", "Độ phổ biến của lớp học"),
                 new SelectItem("rooms", "Sử dụng phòng học"), new SelectItem("labs", "Sử dụng lab"), new SelectItem("faculty", "Khối lượng giảng dạy của giảng viên"));
     }
     public List<String[]> getRows() { return service.report(type); }
+    public long getEnrolledCount() { return enrollments.findAll().stream().filter(e -> "Enrolled".equals(e.getStatus()) || "Completed".equals(e.getStatus())).count(); }
+    public long getApplicationCount() { return enrollments.findAll().stream().filter(e -> !"Cancelled".equals(e.getStatus())).count(); }
+    public long getPassedCount() { return examResults.findAll().stream().filter(r -> Boolean.TRUE.equals(r.getIsPassed())).count(); }
+    public long getResultCount() { return examResults.count(); }
+    public String getPassRate() { long c = getPassedCount(), t = getResultCount(); return t == 0 ? "0,0%" : String.format(java.util.Locale.forLanguageTag("vi-VN"), "%.1f%%", 100.0 * c / t); }
+    public BigDecimal getConfirmedRevenue() { return payments.findBy("status", "Confirmed").stream().map(p -> p.getAmount()).filter(java.util.Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add); }
+    public long getLabSeats() { return labSlots.findAll().stream().mapToLong(s -> s.getSeats()).sum(); }
+    public long getLabBookings() { return labBookings.findAll().stream().filter(b -> !"Cancelled".equals(b.getStatus())).count(); }
     public String show() { return null; }
     public String getType() { return type; } public void setType(String t) { type = t; }
 }
