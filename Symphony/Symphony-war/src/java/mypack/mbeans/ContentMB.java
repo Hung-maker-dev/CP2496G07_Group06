@@ -16,12 +16,15 @@ import jakarta.faces.event.ValueChangeEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.http.Part;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import mypack.ebeans.ContentItem;
 import mypack.sbeans.ContentItemFacade;
+import mypack.util.FileStore;
 
 /** One bean for Banner, News/info pages and FAQ management (UC05, UC06, UC07): they share the ContentItem table. */
 @Named("contentMB")
@@ -31,6 +34,7 @@ public class ContentMB implements Serializable {
     @Inject private AuthMB auth;
 
     private ContentItem item = new ContentItem();
+    private transient Part imageFile;
     private String type = "Banner", keyword;
     private List<ContentItem> list;
 
@@ -46,31 +50,53 @@ public class ContentMB implements Serializable {
     public String reload() {
         String k = keyword == null ? "" : keyword.trim().toLowerCase();
         list = facade.findBy("contentType", type).stream()
-                .filter(i -> k.isEmpty() || i.getTitleEn().toLowerCase().contains(k) || (i.getTitleVi() != null && i.getTitleVi().toLowerCase().contains(k)))
+                .filter(i -> k.isEmpty() || contains(i.getTitleEn(), k) || contains(i.getTitleVi(), k) || contains(i.getBodyEn(), k) || contains(i.getBodyVi(), k) || contains(i.getCategory(), k))
                 .sorted(Comparator.comparing(ContentItem::getDisplayOrder)).toList();
         return null;
     }
 
-    public void typeChanged(ValueChangeEvent e) { type = (String) e.getNewValue(); item = new ContentItem(); reload(); }
+    public void typeChanged(ValueChangeEvent e) { type = (String) e.getNewValue(); item = new ContentItem(); imageFile = null; reload(); }
 
     private void msg(FacesMessage.Severity s, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(s, m, null)); }
+    private static boolean contains(String value, String keyword) { return value != null && value.toLowerCase().contains(keyword); }
 
     public String save() {
+        if (type == null || !getTypes().contains(type)) { msg(FacesMessage.SEVERITY_ERROR, "Loại nội dung không hợp lệ"); return null; }
         if (item.getDisplayOrder() == null || item.getDisplayOrder() < 0) { msg(FacesMessage.SEVERITY_ERROR, "Thứ tự hiển thị không được âm"); return null; }
         if (item.getTitleEn() == null || item.getTitleEn().isBlank()) { msg(FacesMessage.SEVERITY_ERROR, "Tiêu đề tiếng Anh không được để trống"); return null; }
-        if ("FAQ".equals(type) && (item.getBodyEn() == null || item.getBodyEn().isBlank())) { msg(FacesMessage.SEVERITY_ERROR, "FAQ phải có câu trả lời"); return null; }
+        if ("FAQ".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "FAQ phải có câu trả lời bằng ít nhất một ngôn ngữ"); return null; }
+        if ("News".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "Bản tin phải có nội dung bằng ít nhất một ngôn ngữ"); return null; }
+        if (("Banner".equals(type) || "News".equals(type)) && blank(item.getImageUrl()) && (imageFile == null || imageFile.getSize() == 0)) {
+            msg(FacesMessage.SEVERITY_ERROR, "Banner và bản tin cần có ảnh minh họa"); return null;
+        }
         item.setContentType(type);
-        if (item.getContentID() == null) { item.setStatus("Draft"); item.setCreatedBy(auth.getUser()); facade.create(item); }
-        else facade.edit(item);
+        String oldImage = item.getImageUrl(), newImage = null;
+        try {
+            if (imageFile != null && imageFile.getSize() > 0) { newImage = FileStore.saveImage(imageFile); item.setImageUrl(newImage); }
+            if (item.getContentID() == null) { item.setStatus("Draft"); item.setCreatedBy(auth.getUser()); facade.create(item); }
+            else {
+                ContentItem persisted = facade.find(item.getContentID());
+                if (persisted == null) throw new IllegalArgumentException("Nội dung không còn tồn tại");
+                facade.edit(item);
+            }
+        } catch (IOException | RuntimeException ex) {
+            if (newImage != null) FileStore.delete(newImage);
+            item.setImageUrl(oldImage);
+            msg(FacesMessage.SEVERITY_ERROR, "Không thể lưu nội dung: " + ex.getMessage()); return null;
+        }
+        if (newImage != null && oldImage != null && !oldImage.equals(newImage)) FileStore.delete(oldImage);
         msg(FacesMessage.SEVERITY_INFO, "Đã lưu");
-        item = new ContentItem(); reload(); return null;
+        item = new ContentItem(); imageFile = null; reload(); return null;
     }
 
-    public String edit(ContentItem i) { item = facade.find(i.getContentID()); return null; }
-    public String reset() { item = new ContentItem(); return null; }
+    private static boolean blank(String value) { return value == null || value.isBlank(); }
+    public String edit(ContentItem i) { item = facade.find(i.getContentID()); imageFile = null; return null; }
+    public String reset() { item = new ContentItem(); imageFile = null; return null; }
 
     public String delete(ContentItem i) {
+        ContentItem existing = facade.find(i.getContentID());
         String err = facade.deleteSafely(i.getContentID());
+        if (err == null && existing != null) FileStore.delete(existing.getImageUrl());
         msg(err == null ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, err == null ? "Đã xóa" : err);
         reload(); return null;
     }
@@ -83,6 +109,16 @@ public class ContentMB implements Serializable {
     }
 
     public ContentItem getItem() { return item; }
+    public Part getImageFile() { return imageFile; } public void setImageFile(Part file) { imageFile = file; }
+    public String getImageAccept() { return FileStore.IMAGE_ACCEPT; }
+    public String getPreviewUrl() {
+        if (item == null || item.getImageUrl() == null || item.getContentID() == null) return null;
+        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath() + "/content-image?id=" + item.getContentID();
+    }
+    public String imageUrl(ContentItem content) {
+        if (content == null || content.getImageUrl() == null || content.getContentID() == null) return null;
+        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath() + "/content-image?id=" + content.getContentID();
+    }
     public List<ContentItem> getList() { return list; }
     public String getType() { return type; } public void setType(String t) { type = t; }
     public String getKeyword() { return keyword; } public void setKeyword(String k) { keyword = k; }

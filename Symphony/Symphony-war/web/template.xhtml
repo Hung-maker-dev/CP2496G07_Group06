@@ -36,13 +36,16 @@
     </h:link>
 
     <h:panelGroup styleClass="topnav" layout="block" rendered="#{!authMB.loggedIn or authMB.hasRole('Student')}">
+      <h:link outcome="/news" value="Bản tin"/>
+      <h:link outcome="/faqs" value="FAQ"/>
       <h:panelGroup rendered="#{!authMB.loggedIn}">
         <h:link outcome="/subjects" value="Môn học"/><h:link outcome="/classes" value="Lớp mở"/>
         <h:link outcome="/fees" value="Học phí"/><h:link outcome="/branches" value="Chi nhánh"/>
         <details class="nav-dropdown"><summary>Thêm</summary>
           <div class="nav-dropdown-menu">
+            <h:link outcome="/about" value="Giới thiệu Symphony"/>
             <h:link outcome="/result" value="Tra cứu kết quả"/><h:link outcome="/verify" value="Xác minh chứng chỉ"/>
-            <h:link outcome="/faqs" value="Tin tức &amp; FAQ"/><h:link outcome="/inquiry" value="Liên hệ tư vấn"/>
+            <h:link outcome="/inquiry" value="Liên hệ tư vấn"/>
           </div>
         </details>
       </h:panelGroup>

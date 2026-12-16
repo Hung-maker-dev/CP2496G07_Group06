@@ -14,12 +14,15 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.http.Part;
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import mypack.ebeans.*;
 import mypack.sbeans.*;
+import mypack.util.FileStore;
 
 /** UC21.1 Apply for Exam, UC21.2 Submit Exam Fee Payment Details, UC21.3 Track Application Status (Student). */
 @Named("examApplyMB")
@@ -34,7 +37,8 @@ public class ExamApplyMB implements Serializable {
     private Exam exam;
     private ExamSession session;
     private ExamApplication target;
-    private String method = "Cash", ref, bank, proof;
+    private String method = "Cash", ref, bank;
+    private transient Part proofFile;
     private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
@@ -88,8 +92,11 @@ public class ExamApplyMB implements Serializable {
         if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và ngân hàng"); return null; }
         if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(a.getExam().getBranch()); p.setFeeType("ExamFee"); p.setApplication(a);
-        p.setAmount(a.getExam().getExamType().getExamFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank); p.setProofUrl(proof == null || proof.isBlank() ? null : proof);
-        payments.create(p); target = null; ref = bank = proof = null; method = "Cash"; msg(true, "Đã gửi thông tin lệ phí, chờ tư vấn viên xác nhận"); return null;
+        p.setAmount(a.getExam().getExamType().getExamFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
+        String storedProof = null;
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Không thể gửi chứng từ: " + ex.getMessage()); return null; }
+        target = null; ref = bank = null; proofFile = null; method = "Cash"; msg(true, "Đã gửi thông tin lệ phí, chờ tư vấn viên xác nhận"); return null;
     }
 
     public String cancel(ExamApplication x) {
@@ -103,5 +110,6 @@ public class ExamApplyMB implements Serializable {
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }
     public String getRef() { return ref; } public void setRef(String v) { ref = v; }
     public String getBank() { return bank; } public void setBank(String v) { bank = v; }
-    public String getProof() { return proof; } public void setProof(String v) { proof = v; }
+    public Part getProofFile() { return proofFile; } public void setProofFile(Part v) { proofFile = v; }
+    public String getProofAccept() { return FileStore.PROOF_ACCEPT; }
 }

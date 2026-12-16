@@ -11,7 +11,9 @@ package mypack.mbeans;
 import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
+import jakarta.faces.context.FacesContext;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,10 +41,28 @@ public class PublicMB {
         return facade.findPublishedByType(type);
     }
     public List<ContentItem> getBanners() { return published("Banner"); }
-    public List<ContentItem> getNews() { return published("News"); }
+    public List<ContentItem> getNews() {
+        return published("News").stream()
+                .sorted(Comparator.comparing(ContentItem::getPublishedAt, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+    public List<ContentItem> getRecentNews() { return getNews().stream().limit(3).toList(); }
+    public List<ContentItem> getInfoPages() {
+        return java.util.stream.Stream.of("AboutUs", "WhyJoin", "HowToJoin")
+                .flatMap(type -> published(type).stream())
+                .sorted(Comparator.comparing(ContentItem::getDisplayOrder))
+                .toList();
+    }
     public List<ContentItem> getFaqs() {
         String k = keyword == null ? "" : keyword.trim().toLowerCase();
-        return published("FAQ").stream().filter(i -> k.isEmpty() || i.getTitleEn().toLowerCase().contains(k)).toList();
+        return published("FAQ").stream().filter(i -> k.isEmpty() || contains(i.getTitleEn(), k) || contains(i.getTitleVi(), k)
+                || contains(i.getBodyEn(), k) || contains(i.getBodyVi(), k) || contains(i.getCategory(), k)).toList();
+    }
+    private static boolean contains(String value, String keyword) { return value != null && value.toLowerCase().contains(keyword); }
+    public String imageSrc(ContentItem item) {
+        if (item == null || item.getImageUrl() == null || item.getImageUrl().isBlank()) return null;
+        if (item.getImageUrl().startsWith("https://") || item.getImageUrl().startsWith("http://")) return item.getImageUrl();
+        return FacesContext.getCurrentInstance().getExternalContext().getRequestContextPath() + "/content-image?id=" + item.getContentID();
     }
     public List<mypack.ebeans.Branch> getBranches() { return branchFacade.findBy("status", "Active"); }
     public List<Subject> getSubjects() {

@@ -1,8 +1,17 @@
-<?xml version='1.0' encoding='UTF-8' ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>#{langMB.t('faqTitle')}</h1>
-<h:form><h:inputText value="#{publicMB.keyword}" pt:placeholder="Tìm câu hỏi..." xmlns:pt="jakarta.faces.passthrough" style="max-width:360px"/> <h:commandButton value="#{langMB.t('search')}" styleClass="btn"/></h:form><br/>
-<ui:repeat value="#{publicMB.faqs}" var="q"><div class="card"><b>#{langMB.pick(q.titleEn, q.titleVi)}</b> <span class="badge">#{q.category}</span><p>#{langMB.pick(q.bodyEn, q.bodyVi)}</p></div></ui:repeat>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
+<ui:composition template="/template.xhtml"><ui:define name="title">Câu hỏi thường gặp</ui:define><ui:define name="content">
+<header class="feed-header"><span class="section-kicker">Hỗ trợ học viên</span><h1>#{langMB.t('faqTitle')}</h1><p>Tìm câu trả lời về khóa học, đăng ký thi và học phí.</p></header>
+<h:form styleClass="faq-search">
+  <h:inputText value="#{publicMB.keyword}" pt:placeholder="Tìm theo câu hỏi, câu trả lời hoặc danh mục" pt:aria-label="Từ khóa tìm FAQ"/>
+  <h:commandButton value="#{langMB.t('search')}" styleClass="btn"/>
+</h:form>
+<section class="faq-list">
+  <ui:repeat value="#{publicMB.faqs}" var="q"><details>
+    <summary>#{langMB.pick(q.titleEn, q.titleVi)} <span class="badge">#{q.category}</span></summary>
+    <p>#{langMB.pick(q.bodyEn, q.bodyVi)}</p>
+  </details></ui:repeat>
+</section>
+<h:panelGroup layout="block" rendered="#{empty publicMB.faqs}" styleClass="empty-state"><h2>Không tìm thấy câu trả lời</h2><p>Thử từ khóa khác hoặc gửi yêu cầu tư vấn để được hỗ trợ.</p><h:link outcome="/inquiry" value="Liên hệ tư vấn" styleClass="btn sec"/></h:panelGroup>
 </ui:define></ui:composition></html>

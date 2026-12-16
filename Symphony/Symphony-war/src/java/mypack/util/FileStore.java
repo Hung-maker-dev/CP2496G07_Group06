@@ -18,6 +18,9 @@ import java.util.UUID;
 /** Stores files uploaded from the user's computer under one folder (system property symphony.upload.dir) after validating type and size. */
 public final class FileStore {
     public static final long MAX_BYTES = 10L * 1024 * 1024;
+    public static final long MAX_IMAGE_BYTES = 5L * 1024 * 1024;
+    public static final String IMAGE_ACCEPT = ".png,.jpg,.jpeg";
+    public static final String PROOF_ACCEPT = ".pdf,.png,.jpg,.jpeg";
     public static final String ACCEPT = ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.png,.jpg,.jpeg,.java,.sql";
     private static final Set<String> EXT = Set.of("pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "zip", "png", "jpg", "jpeg", "java", "sql");
     private FileStore() { }
@@ -38,11 +41,62 @@ public final class FileStore {
         try (InputStream in = part.getInputStream()) { Files.copy(in, dir().resolve(stored)); }
         return stored;
     }
+
+    /** Stores a PNG or JPEG after checking both its extension and file signature. */
+    public static String saveImage(Part part) throws IOException {
+        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) throw new IllegalArgumentException("Vui lòng chọn ảnh từ máy tính của bạn");
+        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Ảnh vượt quá dung lượng tối đa 5 MB");
+        String original = Paths.get(part.getSubmittedFileName()).getFileName().toString().replaceAll("[^\\w.\\- ]", "_");
+        int dot = original.lastIndexOf('.');
+        String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase();
+        if (!Set.of("png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Chỉ nhận ảnh PNG hoặc JPEG");
+
+        String storedName = original.length() > 170 ? original.substring(original.length() - 170) : original;
+        String stored = UUID.randomUUID().toString().substring(0, 8) + "_" + storedName;
+        try (InputStream in = part.getInputStream()) {
+            byte[] header = in.readNBytes(8);
+            boolean png = header.length == 8 && (header[0] & 0xff) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
+                    && header[4] == 0x0d && header[5] == 0x0a && header[6] == 0x1a && header[7] == 0x0a;
+            boolean jpeg = header.length >= 3 && (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff;
+            if (!("png".equals(ext) && png) && !(("jpg".equals(ext) || "jpeg".equals(ext)) && jpeg)) throw new IllegalArgumentException("Nội dung tệp không phải ảnh PNG hoặc JPEG hợp lệ");
+            Path target = dir().resolve(stored);
+            try (var out = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                out.write(header);
+                in.transferTo(out);
+            }
+        }
+        return stored;
+    }
+
+    /** Stores a payment receipt or transfer proof from the supported document and image formats. */
+    public static String saveProof(Part part) throws IOException {
+        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) return null;
+        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Chứng từ vượt quá dung lượng tối đa 5 MB");
+        String original = Paths.get(part.getSubmittedFileName()).getFileName().toString().replaceAll("[^\\w.\\- ]", "_");
+        int dot = original.lastIndexOf('.');
+        String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase();
+        if (!Set.of("pdf", "png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Chứng từ chỉ nhận PDF, PNG hoặc JPEG");
+        String storedName = original.length() > 170 ? original.substring(original.length() - 170) : original;
+        String stored = UUID.randomUUID().toString().substring(0, 8) + "_" + storedName;
+        try (InputStream in = part.getInputStream()) {
+            byte[] header = in.readNBytes(8);
+            boolean pdf = "pdf".equals(ext) && header.length >= 5 && header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F' && header[4] == '-';
+            boolean png = "png".equals(ext) && header.length == 8 && (header[0] & 0xff) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G' && header[4] == 0x0d && header[5] == 0x0a && header[6] == 0x1a && header[7] == 0x0a;
+            boolean jpeg = ("jpg".equals(ext) || "jpeg".equals(ext)) && header.length >= 3 && (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff;
+            if (!(pdf || png || jpeg)) throw new IllegalArgumentException("Nội dung tệp không khớp với định dạng chứng từ");
+            try (var out = Files.newOutputStream(dir().resolve(stored), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+                out.write(header);
+                in.transferTo(out);
+            }
+        }
+        return stored;
+    }
     public static Path path(String stored) throws IOException {
+        if (stored == null || stored.isBlank()) return null;
         Path p = dir().resolve(stored).normalize();
         if (!p.startsWith(dir().normalize()) || !Files.isRegularFile(p)) return null;
         return p;
     }
-    public static void delete(String stored) { try { Path p = path(stored); if (p != null) Files.deleteIfExists(p); } catch (IOException e) { /* ignore */ } }
+    public static void delete(String stored) { if (stored == null || stored.isBlank()) return; try { Path p = path(stored); if (p != null) Files.deleteIfExists(p); } catch (IOException e) { /* ignore */ } }
     public static String displayName(String stored) { return stored == null ? "" : stored.substring(stored.indexOf('_') + 1); }
 }

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:pt="jakarta.faces.passthrough">
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <h1>Thanh toán học phí</h1>
-<h:form id="fp" styleClass="card"><div class="grid">
+<h:form id="fp" enctype="multipart/form-data" styleClass="card"><div class="grid">
 <h:outputLabel for="en" value="Đăng ký cần đóng"/><h:selectOneMenu id="en" value="#{payMyMB.enrollment}" converter="entityConverter" required="true" requiredMessage="Vui lòng chọn đăng ký"><f:selectItem itemLabel="-- Chọn --" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{payMyMB.payable}" var="o" itemValue="#{o}" itemLabel="#{o.clazz.classCode} - #{o.tuitionFee} USD (hạn #{o.paymentDeadline})"/></h:selectOneMenu>
 <h:outputLabel for="m" value="Hình thức"/><h:selectOneMenu id="m" value="#{payMyMB.method}"><f:selectItem itemValue="Cash"/><f:selectItem itemValue="DD"/><f:selectItem itemValue="Cheque"/></h:selectOneMenu>
 <h:outputLabel for="r" value="Số biên lai / DD / Cheque"/><h:inputText id="r" value="#{payMyMB.ref}"/>
 <h:outputLabel for="b" value="Ngân hàng"/><h:inputText id="b" value="#{payMyMB.bank}"/>
-<h:outputLabel for="pf" value="Chứng từ (URL)"/><h:inputText id="pf" value="#{payMyMB.proof}"/>
+<h:outputLabel for="pf" value="Chứng từ thanh toán"/><h:inputFile id="pf" value="#{payMyMB.proofFile}" pt:accept="#{payMyMB.proofAccept}" styleClass="file-input"/>
 <span/><h:commandButton value="Gửi thanh toán" action="#{payMyMB.submit}" styleClass="btn"/></div><h:messages for="en" styleClass="msg"/></h:form>
 <div class="card"><h3>Lịch sử thanh toán</h3><h:dataTable value="#{payMyMB.history}" var="p" styleClass="t"><h:column><f:facet name="header">Loại</f:facet>#{p.feeType}</h:column><h:column><f:facet name="header">Số tiền</f:facet>#{p.amount}</h:column><h:column><f:facet name="header">Hình thức</f:facet>#{p.method}</h:column><h:column><f:facet name="header">Trạng thái</f:facet>#{p.status}</h:column><h:column><f:facet name="header">Lý do từ chối</f:facet>#{p.rejectReason}</h:column>
-<h:column><h:link outcome="/student/receipt" value="Xem biên lai" rendered="#{p.status eq 'Confirmed'}"><f:param name="id" value="#{p.paymentID}"/></h:link></h:column></h:dataTable></div>
+<h:column><f:facet name="header">Chứng từ</f:facet><h:outputLink value="#{request.contextPath}/download" rendered="#{not empty p.proofUrl}"><f:param name="f" value="#{p.proofUrl}"/>Xem tệp</h:outputLink></h:column><h:column><h:link outcome="/student/receipt" value="Xem biên lai" rendered="#{p.status eq 'Confirmed'}"><f:param name="id" value="#{p.paymentID}"/></h:link></h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

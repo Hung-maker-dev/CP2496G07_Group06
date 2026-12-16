@@ -5,17 +5,22 @@
             <div class="home-page">
                 <section class="home-hero-grid">
                     <article class="hero hero-feature">
-                        <ui:repeat value="#{publicMB.banners}" var="b" begin="0" end="0">
-                            <div class="hero-copy">
-                                <span class="hero-kicker">Đào tạo CNTT - Symphony Limited</span>
-                                <h1>#{langMB.pick(b.titleEn, b.titleVi)}</h1>
-                                <p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p>
-                                <div class="hero-actions">
-                                    <h:link outcome="/subjects" value="Khám phá khóa học" styleClass="btn"/>
-                                    <h:link outcome="/classes" value="Xem lớp đang mở" styleClass="btn sec"/>
+                        <div class="hero-carousel">
+                            <ui:repeat value="#{publicMB.banners}" var="b">
+                                <div class="hero-slide">
+                                    <h:graphicImage value="#{publicMB.imageSrc(b)}" alt="#{langMB.pick(b.titleEn, b.titleVi)}" styleClass="hero-banner-image" rendered="#{not empty b.imageUrl}"/>
+                                    <div class="hero-copy">
+                                        <span class="hero-kicker">Đào tạo CNTT - Symphony Limited</span>
+                                        <h1>#{langMB.pick(b.titleEn, b.titleVi)}</h1>
+                                        <p>#{langMB.pick(b.bodyEn, b.bodyVi)}</p>
+                                        <div class="hero-actions">
+                                            <h:link outcome="/subjects" value="Khám phá khóa học" styleClass="btn"/>
+                                            <h:link outcome="/classes" value="Xem lớp đang mở" styleClass="btn sec"/>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </ui:repeat>
+                            </ui:repeat>
+                        </div>
                         <h:panelGroup rendered="#{empty publicMB.banners}" layout="block" styleClass="hero-copy">
                             <span class="hero-kicker">Đào tạo CNTT - Symphony Limited</span>
                             <h1>Khởi đầu sự nghiệp công nghệ với khóa học phù hợp</h1>
@@ -102,10 +107,13 @@
                             </div>
                             <h:panelGroup layout="block" rendered="#{empty publicMB.branches}" styleClass="empty-state"><p>Thông tin chi nhánh sẽ được cập nhật sớm.</p></h:panelGroup>
                         </div>
-                        <h:panelGroup layout="block" rendered="#{not empty publicMB.news or not empty publicMB.faqs}">
-                            <div class="section-heading"><div><span class="section-kicker">Thông tin</span><h2>Tin tức &amp; câu hỏi thường gặp</h2></div></div>
-                            <h:panelGroup layout="block" rendered="#{not empty publicMB.news}" styleClass="news-list">
-                                <ui:repeat value="#{publicMB.news}" var="n"><article class="news-item"><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p></article></ui:repeat>
+                        <h:panelGroup layout="block" rendered="#{not empty publicMB.recentNews or not empty publicMB.faqs}">
+                            <div class="section-heading"><div><span class="section-kicker">Cập nhật mới</span><h2>Bản tin Symphony</h2></div><h:link outcome="/news" value="Xem tất cả" styleClass="text-link"/></div>
+                            <h:panelGroup layout="block" rendered="#{not empty publicMB.recentNews}" styleClass="news-list">
+                                <ui:repeat value="#{publicMB.recentNews}" var="n"><article class="news-item news-item-featured">
+                                    <h:graphicImage value="#{publicMB.imageSrc(n)}" alt="#{langMB.pick(n.titleEn, n.titleVi)}" styleClass="news-thumb" rendered="#{not empty n.imageUrl}"/>
+                                    <div><h3>#{langMB.pick(n.titleEn, n.titleVi)}</h3><p>#{langMB.pick(n.bodyEn, n.bodyVi)}</p><small>#{n.publishedAt}</small></div>
+                                </article></ui:repeat>
                             </h:panelGroup>
                             <h:panelGroup layout="block" rendered="#{not empty publicMB.faqs}" styleClass="faq-list">
                                 <ui:repeat value="#{publicMB.faqs}" var="faq"><details><summary>#{langMB.pick(faq.titleEn, faq.titleVi)}</summary><p>#{langMB.pick(faq.bodyEn, faq.bodyVi)}</p></details></ui:repeat>

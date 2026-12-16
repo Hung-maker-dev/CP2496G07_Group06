@@ -14,6 +14,8 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.http.Part;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.*;
@@ -21,6 +23,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import mypack.ebeans.*;
 import mypack.sbeans.*;
+import mypack.util.FileStore;
 import mypack.util.*;
 
 /** UC29.6 View Lab Slots, UC29.7 Purchase Extra Lab Package, UC29.8 Book Lab Session (Student). */
@@ -34,7 +37,8 @@ public class LabBookMB implements Serializable {
     @EJB private StudentFacade students;
     @EJB private SystemParameterFacade params;
     @Inject private AuthMB auth;
-    private String method = "Cash", ref, bank, proof;
+    private String method = "Cash", ref, bank;
+    private transient Part proofFile;
     protected void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
@@ -58,8 +62,11 @@ public class LabBookMB implements Serializable {
         if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và ngân hàng"); return null; }
         if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(enrollments.findBy("student", s).stream().filter(e -> !"Cancelled".equals(e.getStatus())).findFirst().get().getClazz().getBranch());
-        p.setFeeType("LabPackage"); p.setAmount(fee); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank); p.setProofUrl(proof == null || proof.isBlank() ? null : proof);
-        payments.create(p); ref = bank = proof = null; msg(true, "Đã gửi thanh toán gói lab " + fee + " USD, chờ tư vấn viên xác nhận"); return null;
+        p.setFeeType("LabPackage"); p.setAmount(fee); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
+        String storedProof = null;
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Không thể gửi chứng từ: " + ex.getMessage()); return null; }
+        ref = bank = null; proofFile = null; msg(true, "Đã gửi thanh toán gói lab " + fee + " USD, chờ tư vấn viên xác nhận"); return null;
     }
     public long left(LabSlot x) { return x.getSeats() - bookings.findBy("labSlot", x).stream().filter(LabBookMB::live).count(); }
     public List<LabSlot> getSlots() { return slots.findBy("status", "Open").stream().filter(x -> start(x).isAfter(LocalDateTime.now())).sorted(Comparator.comparing(LabBookMB::start)).toList(); }
@@ -90,5 +97,6 @@ public class LabBookMB implements Serializable {
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }
     public String getRef() { return ref; } public void setRef(String v) { ref = v; }
     public String getBank() { return bank; } public void setBank(String v) { bank = v; }
-    public String getProof() { return proof; } public void setProof(String v) { proof = v; }
+    public Part getProofFile() { return proofFile; } public void setProofFile(Part v) { proofFile = v; }
+    public String getProofAccept() { return FileStore.PROOF_ACCEPT; }
 }

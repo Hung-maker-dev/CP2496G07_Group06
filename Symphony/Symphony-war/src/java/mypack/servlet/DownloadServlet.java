@@ -25,6 +25,7 @@ public class DownloadServlet extends HttpServlet {
     @EJB private LearningMaterialFacade materials;
     @EJB private AssignmentFacade assignments;
     @EJB private AssignmentSubmissionFacade submissions;
+    @EJB private PaymentFacade payments;
     @EJB private EnrollmentFacade enrollments;
     @EJB private StudentFacade students;
 
@@ -44,6 +45,7 @@ public class DownloadServlet extends HttpServlet {
         for (LearningMaterial m : materials.findBy("fileUrl", f)) ok |= teaches(u, m.getClazz()) || enrolled(u, m.getClazz());
         for (Assignment a : assignments.findBy("attachmentUrl", f)) ok |= teaches(u, a.getClazz()) || enrolled(u, a.getClazz());
         for (AssignmentSubmission x : submissions.findBy("fileUrl", f)) ok |= teaches(u, x.getAssignment().getClazz()) || x.getStudent().getUser().equals(u);
+        for (Payment p : payments.findBy("proofUrl", f)) ok |= p.getStudent().getUser().equals(u);
         Path p = FileStore.path(f);
         if (!ok || p == null) { res.sendError(ok ? 404 : 403); return; }
         res.setContentType("application/octet-stream");

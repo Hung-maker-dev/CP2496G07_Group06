@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+<ui:composition template="/template.xhtml"><ui:define name="title">Giới thiệu Symphony</ui:define><ui:define name="content">
+<header class="feed-header"><span class="section-kicker">Về chúng tôi</span><h1>Đào tạo CNTT cùng Symphony</h1><p>Thông tin về trung tâm, lý do lựa chọn Symphony và cách bắt đầu học.</p></header>
+<section class="info-page-list">
+  <ui:repeat value="#{publicMB.infoPages}" var="page">
+    <article class="feed-card info-page-card">
+      <h:graphicImage value="#{publicMB.imageSrc(page)}" alt="#{langMB.pick(page.titleEn, page.titleVi)}" styleClass="feed-image" rendered="#{not empty page.imageUrl}"/>
+      <div class="feed-card-body"><span class="section-kicker">#{page.contentType}</span><h2>#{langMB.pick(page.titleEn, page.titleVi)}</h2><p class="feed-copy">#{langMB.pick(page.bodyEn, page.bodyVi)}</p></div>
+    </article>
+  </ui:repeat>
+</section>
+<h:panelGroup layout="block" rendered="#{empty publicMB.infoPages}" styleClass="empty-state"><h2>Thông tin đang được cập nhật</h2><p>Chúng tôi sẽ sớm bổ sung thông tin về Symphony.</p></h:panelGroup>
+</ui:define></ui:composition></html>

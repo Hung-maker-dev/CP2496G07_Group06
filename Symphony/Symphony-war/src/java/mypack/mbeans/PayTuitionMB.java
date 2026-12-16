@@ -14,6 +14,8 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.servlet.http.Part;
+import java.io.IOException;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.*;
@@ -21,6 +23,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import mypack.ebeans.*;
 import mypack.sbeans.*;
+import mypack.util.FileStore;
 
 /** UC30.2 Pay Tuition Fees and UC30.3 View Payment History and Receipts (Student). */
 @Named("payMyMB")
@@ -31,7 +34,8 @@ public class PayTuitionMB implements Serializable {
     @EJB private PaymentFacade payments;
     @Inject private AuthMB auth;
     private Enrollment enrollment;
-    private String method = "Cash", ref, bank, proof;
+    private String method = "Cash", ref, bank;
+    private transient Part proofFile;
     private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
@@ -54,13 +58,17 @@ public class PayTuitionMB implements Serializable {
         if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và tên ngân hàng"); return null; }
         if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(e.getClazz().getBranch()); p.setFeeType("Tuition"); p.setEnrollment(e);
-        p.setAmount(e.getTuitionFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank); p.setProofUrl(proof == null || proof.isBlank() ? null : proof);
-        payments.create(p); enrollment = null; ref = bank = proof = null; method = "Cash";
+        p.setAmount(e.getTuitionFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
+        String storedProof = null;
+        try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Không thể gửi chứng từ: " + ex.getMessage()); return null; }
+        enrollment = null; ref = bank = null; proofFile = null; method = "Cash";
         msg(true, "Đã gửi thông tin thanh toán, chờ tư vấn viên xác nhận"); return null;
     }
     public Enrollment getEnrollment() { return enrollment; } public void setEnrollment(Enrollment v) { enrollment = v; }
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }
     public String getRef() { return ref; } public void setRef(String v) { ref = v; }
     public String getBank() { return bank; } public void setBank(String v) { bank = v; }
-    public String getProof() { return proof; } public void setProof(String v) { proof = v; }
+    public Part getProofFile() { return proofFile; } public void setProofFile(Part v) { proofFile = v; }
+    public String getProofAccept() { return FileStore.PROOF_ACCEPT; }
 }
