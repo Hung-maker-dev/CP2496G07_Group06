@@ -2,10 +2,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Nhật ký hệ thống</h1>
-<h:form styleClass="card"><h:inputText value="#{auditMB.keyword}" style="max-width:320px"/> <h:commandButton value="Tìm kiếm" action="#{auditMB.reload}" styleClass="btn sec"/></h:form>
+<h1>System Audit Log</h1>
+<h:form styleClass="card"><h:inputText value="#{auditMB.keyword}" style="max-width:320px"/> <h:commandButton value="Search" action="#{auditMB.reload}" styleClass="btn sec"/></h:form>
 <div class="card"><h:dataTable value="#{auditMB.list}" var="i" styleClass="t">
-<h:column><f:facet name="header">Thời gian</f:facet>#{i.createdAt}</h:column><h:column><f:facet name="header">Người dùng</f:facet>#{i.user.fullName}</h:column>
-<h:column><f:facet name="header">Hành động</f:facet>#{i.action}</h:column><h:column><f:facet name="header">Bảng</f:facet>#{i.entityName}</h:column>
-<h:column><f:facet name="header">ID</f:facet>#{i.entityID}</h:column><h:column><f:facet name="header">Giá trị</f:facet>#{i.newValue}</h:column></h:dataTable></div>
+<h:column><f:facet name="header">time session</f:facet>#{i.createdAt}</h:column><h:column><f:facet name="header">User</f:facet>#{i.user.fullName}</h:column>
+<h:column><f:facet name="header">Actions</f:facet>#{i.action}</h:column><h:column><f:facet name="header">table</f:facet>#{i.entityName}</h:column>
+<h:column><f:facet name="header">ID</f:facet>#{i.entityID}</h:column><h:column><f:facet name="header">price management</f:facet>#{i.newValue}</h:column></h:dataTable></div>
 </ui:define></ui:composition></html>

@@ -37,7 +37,7 @@ public class RevenueMB implements Serializable {
 
     @jakarta.annotation.PostConstruct public void init() { run(); }
     public String run() {
-        if (from == null || to == null || from.isAfter(to)) { msg(false, "Khoảng ngày không hợp lệ"); return null; }
+        if (from == null || to == null || from.isAfter(to)) { msg(false, "Range Date Invalid"); return null; }
         int len = "year".equals(group) ? 4 : "month".equals(group) ? 7 : 10;
         Map<String, BigDecimal> sums = new TreeMap<>(); Map<String, Long> counts = new HashMap<>();
         for (Payment p : payments.findBy("status", "Confirmed")) {

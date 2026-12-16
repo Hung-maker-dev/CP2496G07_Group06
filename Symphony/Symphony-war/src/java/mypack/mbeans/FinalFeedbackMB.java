@@ -37,17 +37,17 @@ public class FinalFeedbackMB extends LearningBase {
     public String edit(Student s) { student = s; StudentFeedback f = existing(s); improve = f == null ? null : f.getImprovementAreas(); extra = f == null ? null : f.getExtraPractice(); materials = f == null ? null : f.getRecommendedMaterials(); return null; }
     public String save() {
         Faculty fac = meFaculty();
-        if (!auth.hasRole("Faculty") || fac == null || !classOk() || student == null || getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Vui lòng chọn lớp của bạn và một sinh viên"); return null; }
-        if (report.finalResult(student, cls) == null) { msg(false, "Sinh viên chưa có kết quả thi cuối khóa"); return null; }
-        if (improve == null || improve.trim().length() < 5) { msg(false, "Vui lòng nhập các mặt cần cải thiện (ít nhất 5 ký tự)"); return null; }
-        if (improve.length() > 1000 || (extra != null && extra.length() > 1000) || (materials != null && materials.length() > 1000)) { msg(false, "Mỗi mục tối đa 1000 ký tự"); return null; }
+        if (!auth.hasRole("Faculty") || fac == null || !classOk() || student == null || getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Please Select Class of You and One Student"); return null; }
+        if (report.finalResult(student, cls) == null) { msg(false, "Student No Exam Results final Course"); return null; }
+        if (improve == null || improve.trim().length() < 5) { msg(false, "Please enter All present Needs Improvement (Few least 5 registration auto)"); return null; }
+        if (improve.length() > 1000 || (extra != null && extra.length() > 1000) || (materials != null && materials.length() > 1000)) { msg(false, "Each item Maximum 1000 registration auto"); return null; }
         StudentFeedback f = existing(student); boolean isNew = f == null;
         if (isNew) { f = new StudentFeedback(); f.setClazz(cls); f.setStudent(student); f.setFaculty(fac); f.setFeedbackType("Final"); }
         f.setImprovementAreas(improve.trim()); f.setExtraPractice(extra == null || extra.isBlank() ? null : extra.trim()); f.setRecommendedMaterials(materials == null || materials.isBlank() ? null : materials.trim());
         if (isNew) feedbacks.create(f); else feedbacks.edit(f);
-        student = null; improve = extra = materials = null; msg(true, "Đã lưu nhận xét cuối khóa"); return null;
+        student = null; improve = extra = materials = null; msg(true, "Completed Save Final Feedback"); return null;
     }
-    /** Student view of the chosen class: final result and feedback. */
+    /** Student view of the forsen class: final result and feedback. */
     public Object[] getMine() {
         Student s = meStudent(); if (s == null || cls == null || !classOk()) return null;
         return new Object[]{report.finalResult(s, cls), feedbacks.findBy("student", s).stream().filter(f -> f.getClazz().equals(cls) && "Final".equals(f.getFeedbackType())).findFirst().orElse(null)};

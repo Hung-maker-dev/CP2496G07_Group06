@@ -41,34 +41,34 @@ public class AnalyticsService {
                 long inq = inquiries.count(), conv = inquiries.findBy("status", "Converted").size();
                 long ap = apps.findAll().stream().filter(a -> !"Cancelled".equals(a.getStatus()) && !"Draft".equals(a.getStatus())).count(), ac = apps.findBy("status", "Accepted").size(), rs = results.count();
                 List<Enrollment> en = enrollments.findAll(); long all = en.stream().filter(e -> !"Cancelled".equals(e.getStatus())).count(), paid = en.stream().filter(e -> "Enrolled".equals(e.getStatus()) || "Completed".equals(e.getStatus())).count(), cert = en.stream().filter(e -> "Valid".equals(e.getCertificateStatus())).count();
-                out.add(row("Giai đoạn", "Số lượng", "So với giai đoạn trước"));
-                out.add(row("Yêu cầu tư vấn", inq, "-")); out.add(row("Chuyển thành thí sinh", conv, pct(conv, inq)));
-                out.add(row("Đơn đăng ký thi", ap, "-")); out.add(row("Đơn được chấp nhận", ac, pct(ac, ap))); out.add(row("Có kết quả thi", rs, pct(rs, ac)));
-                out.add(row("Ghi danh (giữ chỗ trở lên)", all, pct(all, rs))); out.add(row("Đã đóng học phí", paid, pct(paid, all))); out.add(row("Được cấp chứng chỉ", cert, pct(cert, paid)));
+                out.add(row("Giai information", "Overviewtity", "So with giai information Before"));
+                out.add(row("Advising Request", inq, "-")); out.add(row("Convert tAction candidate Student", conv, pct(conv, inq)));
+                out.add(row("Application Exam Registration", ap, "-")); out.add(row("Application Accepted", ac, pct(ac, ap))); out.add(row("Has Exam Results", rs, pct(rs, ac)));
+                out.add(row("Enrollment (hold seat information information)", all, pct(all, rs))); out.add(row("Tuition Paid", paid, pct(paid, all))); out.add(row("is Issue Certificate", cert, pct(cert, paid)));
             }
             case "revenue" -> {
-                out.add(row("Tháng", "Lệ phí thi", "Học phí", "Gói lab", "Tổng (USD)"));
+                out.add(row("Month", "Fee Exam", "Tuition", "Package lab", "Total (USD)"));
                 Map<String, Map<String, BigDecimal>> m = new TreeMap<>();
                 for (Payment p : payments.findBy("status", "Confirmed")) if (p.getConfirmedAt() != null) m.computeIfAbsent(p.getConfirmedAt().toString().substring(0, 7), k -> new HashMap<>()).merge(p.getFeeType(), p.getAmount(), BigDecimal::add);
                 m.forEach((k, v) -> { BigDecimal a = v.getOrDefault("ExamFee", BigDecimal.ZERO), b = v.getOrDefault("Tuition", BigDecimal.ZERO), c = v.getOrDefault("LabPackage", BigDecimal.ZERO); out.add(row(k, a, b, c, a.add(b).add(c))); });
             }
             case "rooms" -> {
-                out.add(row("Chi nhánh", "Phòng", "Loại", "Sức chứa", "Số buổi học", "Số giờ dạy"));
+                out.add(row("Branch", "Room", "Type", "Capacity", "Number session Learning", "Number Time teach"));
                 List<ClassSession> all = sessions.findAll().stream().filter(s -> !"Cancelled".equals(s.getStatus()) && s.getRoom() != null).toList();
                 for (Room r : rooms.findAll()) { List<ClassSession> l = all.stream().filter(s -> s.getRoom().equals(r)).toList(); out.add(row(r.getBranch().getBranchName(), r.getRoomName(), r.getRoomType(), r.getCapacity(), l.size(), String.format("%.1f", l.stream().mapToLong(s -> java.time.Duration.between(s.getStartTime(), s.getEndTime()).toMinutes()).sum() / 60.0))); }
             }
             case "labs" -> {
-                out.add(row("Lab", "Khung giờ", "Chỗ cung cấp", "Đã đặt", "Có mặt", "Tỷ lệ sử dụng"));
+                out.add(row("Lab", "Time Slot", "Seat cung Level", "Completed book", "Present", "Rate fee use information"));
                 List<LabBooking> bs = labBookings.findAll(); Map<Room, List<LabSlot>> g = labSlots.findAll().stream().collect(Collectors.groupingBy(LabSlot::getRoom));
                 g.forEach((r, l) -> { List<LabBooking> b = bs.stream().filter(x -> l.contains(x.getLabSlot()) && !"Cancelled".equals(x.getStatus())).toList(); long seats = l.stream().mapToLong(LabSlot::getSeats).sum(); out.add(row(r.getRoomName(), l.size(), seats, b.size(), b.stream().filter(x -> "Attended".equals(x.getStatus())).count(), pct(b.size(), seats))); });
             }
             case "faculty" -> {
-                out.add(row("Giảng viên", "Số lớp", "Số buổi dạy", "Số giờ dạy"));
+                out.add(row("Instructor", "Number Class", "Number session teach", "Number Time teach"));
                 List<ClassSession> all = sessions.findAll().stream().filter(s -> !"Cancelled".equals(s.getStatus()) && s.getFaculty() != null).toList();
                 for (Faculty f : faculties.findAll()) { List<ClassSession> l = all.stream().filter(s -> s.getFaculty().equals(f)).toList(); out.add(row(f.getUser().getFullName(), classes.findBy("faculty", f).size(), l.size(), String.format("%.1f", l.stream().mapToLong(s -> java.time.Duration.between(s.getStartTime(), s.getEndTime()).toMinutes()).sum() / 60.0))); }
             }
             case "classes" -> {
-                out.add(row("Lớp", "Môn", "Sức chứa", "Đã ghi danh", "Tỷ lệ lấp đầy"));
+                out.add(row("Class", "Course", "Capacity", "Enrolled", "Rate fee information information"));
                 List<Enrollment> en = enrollments.findAll().stream().filter(e -> "Reserved".equals(e.getStatus()) || "Enrolled".equals(e.getStatus()) || "Completed".equals(e.getStatus())).toList();
                 classes.findAll().stream().map(c -> new Object[]{c, en.stream().filter(e -> e.getClazz().equals(c)).count()}).sorted((a, b) -> Long.compare((Long) b[1], (Long) a[1]))
                         .forEach(x -> { Clazz c = (Clazz) x[0]; out.add(row(c.getClassCode(), c.getSubject().getSubjectName(), c.getCapacity(), x[1], pct((Long) x[1], c.getCapacity()))); });

@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	InquiryMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -39,16 +39,16 @@ public class InquiryMB extends CrudBase<Inquiry> {
     public String convert(Inquiry i) {
         try {
             Inquiry c = facade.find(i.getInquiryID());
-            if (c.getStudent() != null) { msg(false, "Yêu cầu này đã được chuyển thành thí sinh"); return null; }
+            if (c.getStudent() != null) { msg(false, "Request request This Completed is convert tAction candidate Student"); return null; }
             String em = c.getEmail().trim().toLowerCase();
-            if (advisorFacade.existsBy("email", em, "userID", null)) { msg(false, "Email đã có tài khoản"); return null; }
+            if (advisorFacade.existsBy("email", em, "userID", null)) { msg(false, "Email Completed Has Account"); return null; }
             String pw = "Symphony@" + String.format("%04d", new java.security.SecureRandom().nextInt(10000));
             AppUser u = new AppUser(); u.setEmail(em); u.setFullName(c.getFullName()); u.setPhone(c.getPhone()); u.setRole("Student");
             u.setPasswordHash(PasswordUtil.hash(pw)); u.setIsEmailVerified(true); advisorFacade.create(u);
             Student s = new Student(); s.setUser(u); s.setStudentCode("SV" + String.format("%06d", u.getUserID())); studentFacade.create(s);
             c.setStudent(s); c.setStatus("Converted"); facade.edit(c);
-            msg(true, "Đã tạo hồ sơ thí sinh. Mật khẩu tạm thời: " + pw);
-        } catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Không thể chuyển: " + t.getMessage()); }
+            msg(true, "Completed Create Profile candidate Student. Password information Time: " + pw);
+        } catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can convert: " + t.getMessage()); }
         reload(); return null;
     }
 }

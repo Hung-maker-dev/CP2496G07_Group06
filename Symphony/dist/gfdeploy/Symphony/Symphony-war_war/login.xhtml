@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="metadata"><f:metadata><f:viewParam name="next" value="#{authMB.next}"/><f:viewParam name="reason" value="#{authMB.reason}"/><f:event type="preRenderView" listener="#{authMB.redirectIfLoggedIn}"/></f:metadata></ui:define><ui:define name="title">Đăng nhập</ui:define><ui:define name="content">
-<div class="card auth"><h1>Đăng nhập</h1><h:outputText rendered="#{authMB.reason eq 'locked'}" value="Phiên đã hết hạn hoặc tài khoản không còn hiệu lực" styleClass="badge"/>
+<ui:composition template="/template.xhtml"><ui:define name="metadata"><f:metadata><f:viewParam name="next" value="#{authMB.next}"/><f:viewParam name="reason" value="#{authMB.reason}"/><f:event type="preRenderView" listener="#{authMB.redirectIfLoggedIn}"/></f:metadata></ui:define><ui:define name="title">Log In</ui:define><ui:define name="content">
+<div class="card auth"><h1>Log In</h1><h:outputText rendered="#{authMB.reason eq 'locked'}" value="Your session has expired or your account is no longer active." styleClass="badge"/>
 <h:form id="loginForm"><h:panelGrid columns="1" style="width:100%" cellspacing="10">
-  <h:outputLabel for="em" value="Email"/>
-  <h:inputText id="em" value="#{authMB.email}" required="true" requiredMessage="Vui lòng nhập email"/><h:message for="em" styleClass="msg"/>
-  <h:outputLabel for="pw" value="Mật khẩu"/>
-  <h:inputSecret id="pw" value="#{authMB.password}" required="true" requiredMessage="Vui lòng nhập mật khẩu"/><h:message for="pw"/>
-  <h:commandButton value="Đăng nhập" action="#{authMB.login}" styleClass="btn"/>
+  <h:outputLabel for="em" value="email"/>
+  <h:inputText id="em" value="#{authMB.email}" required="true" requiredMessage="Please enter your email address."/><h:message for="em" styleClass="msg"/>
+  <h:outputLabel for="pw" value="Password"/>
+  <h:inputSecret id="pw" value="#{authMB.password}" required="true" requiredMessage="Please enter your password."/><h:message for="pw"/>
+  <h:commandButton value="Log In" action="#{authMB.login}" styleClass="btn"/>
 </h:panelGrid></h:form>
-<p><h:link outcome="/forgot" value="Quên mật khẩu?"/></p><p>Chưa có tài khoản? <h:link outcome="/register" value="Đăng ký"/></p></div>
+<p><h:link outcome="/forgot" value="Forgot password?"/></p><p>Don't have an account? <h:link outcome="/register" value="Register"/></p></div>
 </ui:define></ui:composition></html>

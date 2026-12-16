@@ -35,19 +35,19 @@ public class SubmitMB extends LearningBase {
     public List<Assignment> getList() { return cls == null || !classOk() ? List.of() : assignments.findBy("clazz", cls).stream().sorted(Comparator.comparing(Assignment::getDueDate)).toList(); }
     public AssignmentSubmission mine(Assignment x) { Student s = meStudent(); return s == null ? null : submissions.findBy("assignment", x).stream().filter(y -> y.getStudent().equals(s)).findFirst().orElse(null); }
     public String submit() {
-        if (target == null) { msg(false, "Vui lòng chọn bài tập cần nộp"); return null; }
+        if (target == null) { msg(false, "Please Select Assignment need submit"); return null; }
         Assignment x = assignments.find(target.getAssignmentID()); cls = x.getClazz();
-        if (!classOk()) { msg(false, "Bạn không thuộc lớp của bài tập này"); return null; }
-        if (LocalDateTime.now().isAfter(x.getDueDate())) { msg(false, "Đã quá hạn nộp bài"); return null; }
+        if (!classOk()) { msg(false, "You Not information Class of Assignment This"); return null; }
+        if (LocalDateTime.now().isAfter(x.getDueDate())) { msg(false, "Completed Over Due Date Assignment"); return null; }
         AssignmentSubmission old = mine(x);
-        if (old != null && old.getGrade() != null) { msg(false, "Bài đã được chấm, không thể nộp lại"); return null; }
+        if (old != null && old.getGrade() != null) { msg(false, "Assignment Completed is grade, Not can submit again"); return null; }
         try {
             String stored = FileStore.save(file);
             if (old == null) { old = new AssignmentSubmission(); old.setAssignment(x); old.setStudent(meStudent()); old.setFileUrl(stored); submissions.create(old); }
             else { String prev = old.getFileUrl(); old.setFileUrl(stored); submissions.edit(old); FileStore.delete(prev); }
-            target = null; msg(true, "Đã nộp bài thành công");
+            target = null; msg(true, "Submitted Assignment tAction publish");
         } catch (IllegalArgumentException e) { msg(false, e.getMessage());
-        } catch (java.io.IOException e) { msg(false, "Không thể lưu tệp, vui lòng thử lại"); }
+        } catch (java.io.IOException e) { msg(false, "Not can Save File, Please information again"); }
         return null;
     }
     public String name(String stored) { return FileStore.displayName(stored); }

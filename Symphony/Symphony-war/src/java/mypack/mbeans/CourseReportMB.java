@@ -30,9 +30,9 @@ public class CourseReportMB implements java.io.Serializable {
 
     public List<SelectItem> getTypes() {
         List<SelectItem> l = new ArrayList<>();
-        if (auth.hasRole("Admin", "Advisor")) l.add(new SelectItem("enroll", "Thống kê ghi danh"));
-        if (auth.hasRole("Admin", "Faculty")) { l.add(new SelectItem("att", "Thống kê điểm danh")); l.add(new SelectItem("final", "Hoàn thành và điểm cuối khóa")); }
-        if (auth.hasRole("Admin")) l.add(new SelectItem("eval", "Đánh giá giảng viên"));
+        if (auth.hasRole("Admin", "Advisor")) l.add(new SelectItem("enroll", "Statistics Enrollment"));
+        if (auth.hasRole("Admin", "Faculty")) { l.add(new SelectItem("att", "Statistics Attendance")); l.add(new SelectItem("final", "Information tAction and Final Score")); }
+        if (auth.hasRole("Admin")) l.add(new SelectItem("eval", "Evaluation Instructor"));
         return l;
     }
     public List<String[]> getRows() {

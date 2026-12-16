@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	DailyReconciliationMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -37,8 +37,8 @@ public class DailyReconciliationMB extends CrudBase<DailyReconciliation> {
     @Inject private AuthMB auth;
     @EJB private PaymentFacade payments;
     @Override protected void beforeSave(DailyReconciliation r) {
-        if (r.getReconDate().isAfter(java.time.LocalDate.now())) throw new IllegalArgumentException("Ngày đối soát không được ở tương lai");
-        if (r.getReconID() == null && facade.findBy("branch", r.getBranch()).stream().anyMatch(x -> x.getReconDate().equals(r.getReconDate()))) throw new IllegalArgumentException("Chi nhánh này đã được đối soát trong ngày");
+        if (r.getReconDate().isAfter(java.time.LocalDate.now())) throw new IllegalArgumentException("Date reconcile reconcile Not is information future lai");
+        if (r.getReconID() == null && facade.findBy("branch", r.getBranch()).stream().anyMatch(x -> x.getReconDate().equals(r.getReconDate()))) throw new IllegalArgumentException("Branch This Completed is reconcile reconcile in Date");
         java.math.BigDecimal sum = payments.findBy("branch", r.getBranch()).stream().filter(p -> "Confirmed".equals(p.getStatus()) && p.getConfirmedAt() != null && p.getConfirmedAt().toLocalDate().equals(r.getReconDate()))
                 .map(Payment::getAmount).reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
         r.setSystemTotal(sum); r.setDifference(r.getActualCashTotal().add(r.getActualBankTotal()).subtract(sum)); r.setCreatedBy(auth.getUser());

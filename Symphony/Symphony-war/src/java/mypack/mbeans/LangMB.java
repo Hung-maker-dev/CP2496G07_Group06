@@ -17,13 +17,13 @@ import java.util.Map;
 @Named("langMB")
 @SessionScoped
 public class LangMB implements Serializable {
-    private String lang = "vi";
+    private String lang = "en";
     private static final Map<String, String[]> T = Map.ofEntries(
-            Map.entry("home", new String[]{"Trang chủ", "Home"}), Map.entry("faq", new String[]{"Câu hỏi thường gặp", "FAQ"}), Map.entry("branches", new String[]{"Chi nhánh", "Branches"}),
-            Map.entry("subjects", new String[]{"Môn học", "Courses"}), Map.entry("classes", new String[]{"Lớp đang mở", "Open classes"}), Map.entry("fees", new String[]{"Học phí", "Fees"}),
-            Map.entry("result", new String[]{"Tra cứu kết quả", "Check result"}), Map.entry("verify", new String[]{"Xác minh chứng chỉ", "Verify certificate"}), Map.entry("contact", new String[]{"Liên hệ tư vấn", "Contact us"}),
-            Map.entry("login", new String[]{"Đăng nhập", "Sign in"}), Map.entry("register", new String[]{"Đăng ký", "Register"}), Map.entry("logout", new String[]{"Đăng xuất", "Sign out"}),
-            Map.entry("news", new String[]{"Tin tức", "News"}), Map.entry("search", new String[]{"Tìm kiếm", "Search"}), Map.entry("faqTitle", new String[]{"Câu hỏi thường gặp", "Frequently asked questions"}));
+            Map.entry("home", new String[]{"Home", "Home"}), Map.entry("faq", new String[]{"Frequently Asked Questions", "FAQ"}), Map.entry("branches", new String[]{"Branch", "Branches"}),
+            Map.entry("subjects", new String[]{"Course", "Courses"}), Map.entry("classes", new String[]{"Open Classes", "Open classes"}), Map.entry("fees", new String[]{"Tuition", "Fees"}),
+            Map.entry("result", new String[]{"Tra check Results", "Check result"}), Map.entry("verify", new String[]{"Verify Certificate", "Verify certificate"}), Map.entry("contact", new String[]{"Contact system Advising", "Contact us"}),
+            Map.entry("login", new String[]{"Log In", "Sign in"}), Map.entry("register", new String[]{"Registration", "Register"}), Map.entry("logout", new String[]{"Log Out", "Sign out"}),
+            Map.entry("news", new String[]{"News", "News"}), Map.entry("search", new String[]{"Search", "Search"}), Map.entry("faqTitle", new String[]{"Frequently Asked Questions", "Frequently asked questions"}));
     public String t(String k) { String[] v = T.get(k); return v == null ? k : v[isEnglish() ? 1 : 0]; }
     /** Picks the Vietnamese text when the language is Vietnamese and it exists, otherwise the English one. */
     public String pick(String en, String vi) { return !isEnglish() && vi != null && !vi.isBlank() ? vi : en; }

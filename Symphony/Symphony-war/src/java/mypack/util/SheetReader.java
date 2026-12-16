@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	SheetReader.java
-//  Purpose		:	Reads the first sheet of an .xlsx file or a .csv file chosen by the user (UC17.4, UC23.4). Row 0 is the header.
+//  Purpose		:	Reads the first sheet of an .xlsx file or a .csv file forsen by the user (UC17.4, UC23.4). Row 0 is the header.
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -17,20 +17,20 @@ import java.util.zip.ZipInputStream;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.*;
 
-/** Reads the first sheet of an .xlsx file or a .csv file chosen by the user (UC17.4, UC23.4). Row 0 is the header. */
+/** Reads the first sheet of an .xlsx file or a .csv file forsen by the user (UC17.4, UC23.4). Row 0 is the header. */
 public final class SheetReader {
     private SheetReader() { }
     public static final long MAX_BYTES = 5L * 1024 * 1024;
 
     public static List<String[]> read(Part p) throws IOException, Exception {
-        if (p == null || p.getSize() == 0 || p.getSubmittedFileName() == null) throw new IllegalArgumentException("Vui lòng chọn tệp Excel (.xlsx) hoặc CSV từ máy tính của bạn");
-        if (p.getSize() > MAX_BYTES) throw new IllegalArgumentException("Tệp vượt quá 5 MB");
+        if (p == null || p.getSize() == 0 || p.getSubmittedFileName() == null) throw new IllegalArgumentException("Please Select File Excel (.xlsx) or CSV From computer calculate of You");
+        if (p.getSize() > MAX_BYTES) throw new IllegalArgumentException("File exceeds Over 5 MB");
         String n = p.getSubmittedFileName().toLowerCase();
         try (InputStream in = p.getInputStream()) {
             if (n.endsWith(".xlsx")) return xlsx(in);
             if (n.endsWith(".csv")) return csv(in);
-        } catch (IOException | RuntimeException e) { if (e instanceof IllegalArgumentException) throw (IllegalArgumentException) e; throw new IllegalArgumentException("Không đọc được tệp, hãy kiểm tra định dạng"); }
-        throw new IllegalArgumentException("Chỉ hỗ trợ tệp .xlsx hoặc .csv");
+        } catch (IOException | RuntimeException e) { if (e instanceof IllegalArgumentException) throw (IllegalArgumentException) e; throw new IllegalArgumentException("Not read is File, information check tra set format"); }
+        throw new IllegalArgumentException("Only information information File .xlsx or .csv");
     }
 
     private static List<String[]> csv(InputStream in) throws IOException {
@@ -54,11 +54,11 @@ public final class SheetReader {
             while ((e = z.getNextEntry()) != null) {
                 String n = e.getName(); if (!n.equals("xl/sharedStrings.xml") && !n.equals("xl/worksheets/sheet1.xml")) continue;
                 ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int k;
-                while ((k = z.read(buf)) > 0) { total += k; if (total > 20L * 1024 * 1024) throw new IllegalArgumentException("Tệp quá lớn"); bo.write(buf, 0, k); }
+                while ((k = z.read(buf)) > 0) { total += k; if (total > 20L * 1024 * 1024) throw new IllegalArgumentException("File exceeds the maximum allowed size"); bo.write(buf, 0, k); }
                 if (n.endsWith("sharedStrings.xml")) shared = bo.toByteArray(); else sheet = bo.toByteArray();
             }
         }
-        if (sheet == null) throw new IllegalArgumentException("Không tìm thấy trang tính đầu tiên trong tệp Excel");
+        if (sheet == null) throw new IllegalArgumentException("The first worksheet was not found in the Excel file");
         List<String> ss = new ArrayList<>();
         if (shared != null) { NodeList si = doc(shared).getElementsByTagName("si"); for (int i = 0; i < si.getLength(); i++) { StringBuilder b = new StringBuilder(); NodeList t = ((Element) si.item(i)).getElementsByTagName("t"); for (int j = 0; j < t.getLength(); j++) b.append(t.item(j).getTextContent()); ss.add(b.toString()); } }
         List<String[]> out = new ArrayList<>(); NodeList rows = doc(sheet).getElementsByTagName("row");

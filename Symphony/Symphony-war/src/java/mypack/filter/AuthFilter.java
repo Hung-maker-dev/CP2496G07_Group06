@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	AuthFilter.java
-//  Purpose		:	Server-side access control for every protected URL: 1) no valid session -> redirect to login (with the wanted page in ?next=); a link copied to another browser has no session; 2) the account is re-checked in the database on each request (locked / deleted / role changed -> session ended); 3) area by role: /admin Admin, /advisor Advisor, /faculty Faculty, /student Student, /staff Admin+Advisor, /profile.xhtml any role; 4) the permission matrix (UC03.7): a non-admin role whose "view" right is cleared for the function is refused (403); 5) protected pages are sent with no-store so the Back button after logout shows nothing.
+//  Purpose		:	Server-side access control for every protected URL: 1) no valid session -> redirect to login (with the wanted page in ?next=); a link copied to another browser has no session; 2) the account is re-checked in the database on each request (locked / deleted / role changed -> session ended); 3) area by role: /admin Admin, /advisor Advisor, /faculty Faculty, /student Student, /staff Admin+Advisor, /profile.xhtml any role; 4) the permission matrix (UC03.7): a non-admin role whose "view" right is cleared for the function is refused (403); 5) protected pages are sent with no-store so the Back button after logout shows noExamng.
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -27,7 +27,7 @@ import mypack.sbeans.RolePermissionFacade;
  * 2) the account is re-checked in the database on each request (locked / deleted / role changed -> session ended);
  * 3) area by role: /admin Admin, /advisor Advisor, /faculty Faculty, /student Student, /staff Admin+Advisor, /profile.xhtml any role;
  * 4) the permission matrix (UC03.7): a non-admin role whose "view" right is cleared for the function is refused (403);
- * 5) protected pages are sent with no-store so the Back button after logout shows nothing.
+ * 5) protected pages are sent with no-store so the Back button after logout shows noExamng.
  */
 @WebFilter(urlPatterns = {"/admin/*", "/advisor/*", "/faculty/*", "/student/*", "/staff/*", "/profile.xhtml", "/calendar.xhtml", "/dashboard.xhtml"})
 public class AuthFilter implements Filter {

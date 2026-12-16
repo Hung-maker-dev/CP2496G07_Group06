@@ -33,21 +33,21 @@ public class MaterialMB extends LearningBase {
 
     public List<LearningMaterial> getList() { return cls == null || !classOk() ? List.of() : materials.findBy("clazz", cls).stream().sorted(Comparator.comparing(LearningMaterial::getMaterialID).reversed()).toList(); }
     public String upload() {
-        if (!auth.hasRole("Faculty") || !classOk()) { msg(false, "Vui lòng chọn một lớp bạn đang giảng dạy"); return null; }
-        if (title == null || title.isBlank() || title.length() > 150) { msg(false, "Tiêu đề bắt buộc và tối đa 150 ký tự"); return null; }
-        if (topic != null && topic.length() > 100) { msg(false, "Chủ đề tối đa 100 ký tự"); return null; }
+        if (!auth.hasRole("Faculty") || !classOk()) { msg(false, "Please Select One Class You Currently teach teach"); return null; }
+        if (title == null || title.isBlank() || title.length() > 150) { msg(false, "Title start required and Maximum 150 registration auto"); return null; }
+        if (topic != null && topic.length() > 100) { msg(false, "Topics Maximum 100 registration auto"); return null; }
         try {
             LearningMaterial m = new LearningMaterial(); m.setClazz(cls); m.setTitle(title.trim()); m.setTopic(topic == null || topic.isBlank() ? null : topic.trim());
             m.setFileUrl(FileStore.save(file)); m.setUploadedBy(meFaculty()); materials.create(m);
-            title = topic = null; msg(true, "Đã tải tài liệu lên");
+            title = topic = null; msg(true, "Completed information Materials information");
         } catch (IllegalArgumentException e) { msg(false, e.getMessage());
-        } catch (java.io.IOException e) { msg(false, "Không thể lưu tệp, vui lòng thử lại"); }
+        } catch (java.io.IOException e) { msg(false, "Not can Save File, Please information again"); }
         return null;
     }
     public String delete(LearningMaterial m) {
         LearningMaterial x = materials.find(m.getMaterialID());
-        if (!auth.hasRole("Faculty") || !x.getUploadedBy().equals(meFaculty())) { msg(false, "Bạn chỉ xóa được tài liệu do mình tải lên"); return null; }
-        materials.remove(x); FileStore.delete(x.getFileUrl()); msg(true, "Đã xóa tài liệu"); return null;
+        if (!auth.hasRole("Faculty") || !x.getUploadedBy().equals(meFaculty())) { msg(false, "You only Delete is Materials do information Upload"); return null; }
+        materials.remove(x); FileStore.delete(x.getFileUrl()); msg(true, "Completed Delete Materials"); return null;
     }
     public String name(String stored) { return FileStore.displayName(stored); }
     public String getTitle() { return title; } public void setTitle(String v) { title = v; }

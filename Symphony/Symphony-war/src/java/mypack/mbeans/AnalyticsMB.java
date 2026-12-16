@@ -30,15 +30,15 @@ public class AnalyticsMB implements Serializable {
     @EJB private LabSlotFacade labSlots;
     private String type = "funnel";
     public List<SelectItem> getTypes() {
-        return List.of(new SelectItem("funnel", "Phễu tuyển sinh: tư vấn → thi → ghi danh → chứng chỉ"), new SelectItem("revenue", "Doanh thu theo tháng"), new SelectItem("classes", "Độ phổ biến của lớp học"),
-                new SelectItem("rooms", "Sử dụng phòng học"), new SelectItem("labs", "Sử dụng lab"), new SelectItem("faculty", "Khối lượng giảng dạy của giảng viên"));
+        return List.of(new SelectItem("funnel", "Funnel Admissions: Advising → Exam → Enrollment → Certificate"), new SelectItem("revenue", "Doanh thu By Month"), new SelectItem("classes", "Level common information of Class"),
+                new SelectItem("rooms", "Use information Classroom"), new SelectItem("labs", "Use information lab"), new SelectItem("faculty", "Information quantity teach teach of Instructor"));
     }
     public List<String[]> getRows() { return service.report(type); }
     public long getEnrolledCount() { return enrollments.findAll().stream().filter(e -> "Enrolled".equals(e.getStatus()) || "Completed".equals(e.getStatus())).count(); }
     public long getApplicationCount() { return enrollments.findAll().stream().filter(e -> !"Cancelled".equals(e.getStatus())).count(); }
     public long getPassedCount() { return examResults.findAll().stream().filter(r -> Boolean.TRUE.equals(r.getIsPassed())).count(); }
     public long getResultCount() { return examResults.count(); }
-    public String getPassRate() { long c = getPassedCount(), t = getResultCount(); return t == 0 ? "0,0%" : String.format(java.util.Locale.forLanguageTag("vi-VN"), "%.1f%%", 100.0 * c / t); }
+    public String getPassRate() { long c = getPassedCount(), t = getResultCount(); return t == 0 ? "0.0%" : String.format(java.util.Locale.US, "%.1f%%", 100.0 * c / t); }
     public BigDecimal getConfirmedRevenue() { return payments.findBy("status", "Confirmed").stream().map(p -> p.getAmount()).filter(java.util.Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add); }
     public long getLabSeats() { return labSlots.findAll().stream().mapToLong(s -> s.getSeats()).sum(); }
     public long getLabBookings() { return labBookings.findAll().stream().filter(b -> !"Cancelled".equals(b.getStatus())).count(); }

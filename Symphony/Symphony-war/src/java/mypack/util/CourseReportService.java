@@ -39,18 +39,18 @@ public class CourseReportService {
         List<Clazz> cl = classes.findAll().stream().filter(c -> only == null || only.equals(c.getFaculty())).sorted(Comparator.comparing(Clazz::getClassCode)).toList();
         List<String[]> out = new ArrayList<>();
         if ("enroll".equals(type)) {
-            out.add(row("Lớp", "Môn", "Cấp độ", "Chi nhánh", "Giữ chỗ", "Đã ghi danh", "Hoàn thành", "Đã hủy", "Sức chứa"));
+            out.add(row("Class", "Course", "Level", "Branch", "Hold seat", "Enrolled", "Information tAction", "Completed Cancel", "Capacity"));
             for (Clazz c : cl) { List<Enrollment> es = enrollments.findBy("clazz", c); out.add(row(c.getClassCode(), c.getSubject().getSubjectName(), c.getLevel(), c.getBranch().getBranchName(),
                     es.stream().filter(e -> "Reserved".equals(e.getStatus())).count(), es.stream().filter(e -> "Enrolled".equals(e.getStatus())).count(), es.stream().filter(e -> "Completed".equals(e.getStatus())).count(), es.stream().filter(e -> "Cancelled".equals(e.getStatus())).count(), c.getCapacity())); }
         } else if ("att".equals(type)) {
-            out.add(row("Lớp", "Số buổi đã học", "Bản ghi điểm danh", "Tỷ lệ tham dự", "Vắng"));
+            out.add(row("Class", "Number session Completed Learning", "Version ghi Attendance", "Rate fee tham take", "Absent"));
             List<Attendance> all = attendance.findAll();
             for (Clazz c : cl) {
                 List<Attendance> r = all.stream().filter(a -> a.getSession().getClazz().equals(c)).toList(); long abs = r.stream().filter(a -> "Absent".equals(a.getStatus())).count();
                 out.add(row(c.getClassCode(), sessions.findBy("clazz", c).stream().filter(s -> "Done".equals(s.getStatus())).count(), r.size(), pct(r.size() - abs, r.size()), abs));
             }
         } else if ("final".equals(type)) {
-            out.add(row("Lớp", "Sinh viên", "Có điểm cuối khóa", "Điểm trung bình", "Tỷ lệ đạt", "Tỷ lệ hoàn thành"));
+            out.add(row("Class", "Student", "Has Final Score", "Score trung average", "Rate fee Passed", "Rate fee information tAction"));
             for (Clazz c : cl) {
                 List<Enrollment> es = enrollments.findBy("clazz", c).stream().filter(e -> "Enrolled".equals(e.getStatus()) || "Completed".equals(e.getStatus())).toList();
                 List<ExamResult> fr = es.stream().map(e -> finalResult(e.getStudent(), c)).filter(Objects::nonNull).toList();
@@ -58,7 +58,7 @@ public class CourseReportService {
                 out.add(row(c.getClassCode(), es.size(), fr.size(), Double.isNaN(avg) ? "-" : String.format("%.2f", avg), pct(fr.stream().filter(x -> Boolean.TRUE.equals(x.getIsPassed())).count(), fr.size()), pct(es.stream().filter(e -> "Completed".equals(e.getStatus())).count(), es.size())));
             }
         } else if ("eval".equals(type)) {
-            out.add(row("Giảng viên", "Số đánh giá", "Khóa học", "Giảng viên", "Cơ sở vật chất"));
+            out.add(row("Instructor", "Number Evaluation", "Course", "Instructor", "Facilities"));
             Map<String, List<Evaluation>> g = evaluations.findAll().stream().filter(e -> e.getEnrollment().getClazz().getFaculty() != null).collect(Collectors.groupingBy(e -> e.getEnrollment().getClazz().getFaculty().getUser().getFullName(), TreeMap::new, Collectors.toList()));
             g.forEach((k, l) -> out.add(row(k, l.size(), String.format("%.2f", l.stream().mapToInt(Evaluation::getCourseRating).average().orElse(0)), String.format("%.2f", l.stream().mapToInt(Evaluation::getFacultyRating).average().orElse(0)), String.format("%.2f", l.stream().mapToInt(Evaluation::getFacilityRating).average().orElse(0)))));
         }

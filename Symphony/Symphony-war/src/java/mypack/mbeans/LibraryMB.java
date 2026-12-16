@@ -44,13 +44,13 @@ public class LibraryMB implements Serializable {
     public String search() { return null; }
     public String log() {
         if (branch == null) branch = auth.getUser().getBranch();
-        if (branch == null) { msg(false, "Vui lòng chọn chi nhánh"); return null; }
-        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Mã sinh viên (QR) không hợp lệ"); return null; }
+        if (branch == null) { msg(false, "Please Select Branch"); return null; }
+        if (code == null || !code.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Code Student (QR) Invalid"); return null; }
         Student s = students.findBy("studentCode", code.trim().toUpperCase()).stream().findFirst().orElse(null);
-        if (s == null || !"Active".equals(s.getStatus())) { msg(false, "Không tìm thấy sinh viên đang hoạt động"); return null; }
-        if (visits.findBy("student", s).stream().anyMatch(v -> v.getVisitTime() != null && v.getVisitTime().isAfter(LocalDateTime.now().minusMinutes(5)))) { msg(false, "Lượt đến của sinh viên này vừa được ghi nhận"); return null; }
+        if (s == null || !"Active".equals(s.getStatus())) { msg(false, "Not Found Student Currently active Activity"); return null; }
+        if (visits.findBy("student", s).stream().anyMatch(v -> v.getVisitTime() != null && v.getVisitTime().isAfter(LocalDateTime.now().minusMinutes(5)))) { msg(false, "Visit To of Student This information is ghi Receive"); return null; }
         LibraryVisit v = new LibraryVisit(); v.setStudent(s); v.setBranch(branch); v.setLoggedBy(auth.getUser()); visits.create(v);
-        code = null; msg(true, "Đã ghi nhận lượt đến của " + s.getUser().getFullName()); return null;
+        code = null; msg(true, "Completed ghi Receive visit To of " + s.getUser().getFullName()); return null;
     }
     public List<LibraryVisit> getToday() { return visits.findAll().stream().filter(v -> v.getVisitTime() != null && v.getVisitTime().toLocalDate().equals(LocalDate.now())).sorted(Comparator.comparing(LibraryVisit::getVisitID).reversed()).limit(30).toList(); }
     public List<Branch> getBranches() { return branches.findBy("status", "Active"); }

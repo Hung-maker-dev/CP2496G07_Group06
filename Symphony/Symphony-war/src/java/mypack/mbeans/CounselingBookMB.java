@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	CounselingBookMB.java
-//  Purpose		:	UC09.6 Book Counseling Appointment: choose, reschedule (cancel + choose again) or cancel a slot.
+//  Purpose		:	UC09.6 Book Counseling Appointment: forose, reschedule (cancel + forose again) or cancel a slot.
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -21,7 +21,7 @@ import java.util.List;
 import mypack.ebeans.*;
 import mypack.sbeans.*;
 
-/** UC09.6 Book Counseling Appointment: choose, reschedule (cancel + choose again) or cancel a slot. */
+/** UC09.6 Book Counseling Appointment: forose, reschedule (cancel + forose again) or cancel a slot. */
 @Named("bookMB")
 @ViewScoped
 public class CounselingBookMB implements Serializable {
@@ -41,14 +41,14 @@ public class CounselingBookMB implements Serializable {
     }
     public String book(CounselingAppointment a) {
         CounselingAppointment c = slots.find(a.getAppointmentID()); Student s = me();
-        if (s == null) { msg(false, "Không tìm thấy hồ sơ sinh viên"); return null; }
-        if (!"Open".equals(c.getStatus()) || c.getStudent() != null) { msg(false, "Khung giờ này đã có người đặt"); return null; }
-        c.setStudent(s); c.setStatus("Booked"); slots.edit(c); msg(true, "Đã đặt lịch tư vấn"); return null;
+        if (s == null) { msg(false, "Not Found Profile Student"); return null; }
+        if (!"Open".equals(c.getStatus()) || c.getStudent() != null) { msg(false, "Time Slot This Completed Has User book"); return null; }
+        c.setStudent(s); c.setStatus("Booked"); slots.edit(c); msg(true, "Completed Book an Advising Session"); return null;
     }
     public String cancel(CounselingAppointment a) {
         CounselingAppointment c = slots.find(a.getAppointmentID());
-        if (c.getStudent() == null || !c.getStudent().equals(me()) || !"Booked".equals(c.getStatus())) { msg(false, "Không thể hủy lịch này"); return null; }
-        if (!c.getStartTime().isAfter(LocalDateTime.now().plusHours(2))) { msg(false, "Chỉ được hủy trước giờ hẹn ít nhất 2 giờ"); return null; }
-        c.setStudent(null); c.setStatus("Open"); slots.edit(c); msg(true, "Đã hủy lịch hẹn"); return null;
+        if (c.getStudent() == null || !c.getStudent().equals(me()) || !"Booked".equals(c.getStatus())) { msg(false, "Not can Cancel Schedule This"); return null; }
+        if (!c.getStartTime().isAfter(LocalDateTime.now().plusHours(2))) { msg(false, "Only is Cancel Before Time appointment Few least 2 Time"); return null; }
+        c.setStudent(null); c.setStatus("Open"); slots.edit(c); msg(true, "Completed Cancel Schedule appointment"); return null;
     }
 }

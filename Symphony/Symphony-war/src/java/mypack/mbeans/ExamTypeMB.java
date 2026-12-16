@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	ExamTypeMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -27,7 +27,7 @@ public class ExamTypeMB extends CrudBase<ExamType> {
     @Override protected Object idOf(ExamType t) { return t.getExamTypeID(); }
     @Override protected String idField() { return "examTypeID"; }
     @Override protected String[] searchFields() { return new String[]{"typeName"}; }
-    @Override protected String[] uniqueField() { return new String[]{"typeName", "Tên loại bài thi"}; }
+    @Override protected String[] uniqueField() { return new String[]{"typeName", "Name Exam Type"}; }
     @Override protected Object uniqueValue(ExamType t) { return t.getTypeName(); }
     @Override public List<?> options(String key) {
         return List.of();

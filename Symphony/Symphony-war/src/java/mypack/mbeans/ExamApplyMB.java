@@ -60,49 +60,49 @@ public class ExamApplyMB implements Serializable {
 
     public String apply() {
         Student s = me();
-        if (s == null || exam == null) { msg(false, "Vui lòng chọn kỳ thi"); return null; }
+        if (s == null || exam == null) { msg(false, "Please Select Exam"); return null; }
         Exam e = exam.getExamID() == null ? null : exams.find(exam.getExamID()); LocalDateTime now = LocalDateTime.now();
         if (e == null || !"Open".equals(e.getStatus()) || e.getRegistrationStart() == null || e.getRegistrationEnd() == null
-                || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Kỳ thi không còn trong thời gian đăng ký"); return null; }
+                || now.isBefore(e.getRegistrationStart()) || now.isAfter(e.getRegistrationEnd())) { msg(false, "Exam Not information in Time Registration"); return null; }
         List<ExamApplication> old = apps.findBy("student", s).stream().filter(a -> a.getExam().equals(e)).toList();
-        if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, "Bạn đã đăng ký kỳ thi này"); return null; }
-        if ("Offline".equals(e.getMode()) && session == null) { msg(false, "Vui lòng chọn phiên thi"); return null; }
+        if (old.stream().anyMatch(ExamApplyMB::live)) { msg(false, "You Completed Registration Exam This"); return null; }
+        if ("Offline".equals(e.getMode()) && session == null) { msg(false, "Please Select session Exam"); return null; }
         if ("Offline".equals(e.getMode())) {
             ExamSession selectedSession = session == null || session.getExamSessionID() == null ? null : sessions.find(session.getExamSessionID());
-            if (selectedSession == null || selectedSession.getExam() == null || !e.equals(selectedSession.getExam())) { msg(false, "Phiên thi không hợp lệ với kỳ thi đã chọn"); return null; }
+            if (selectedSession == null || selectedSession.getExam() == null || !e.equals(selectedSession.getExam())) { msg(false, "Session Exam Invalid with Exam Completed Select"); return null; }
             session = selectedSession;
-            if (left(selectedSession) <= 0) { msg(false, "Phiên thi đã hết chỗ"); return null; }
-        } else if (session != null) { msg(false, "Kỳ thi trực tuyến không sử dụng phiên thi tại phòng"); return null; }
+            if (left(selectedSession) <= 0) { msg(false, "Session Exam Completed information seat"); return null; }
+        } else if (session != null) { msg(false, "Exam online online Not use information session Exam information Room"); return null; }
         ExamApplication a = old.isEmpty() ? new ExamApplication() : old.get(0);
         a.setExam(e); a.setStudent(s); a.setClazz(null); a.setExamSession(session); a.setRejectReason(null); a.setStatus("PendingPayment");
         if (a.getApplicationID() == null) apps.create(a); else a = apps.edit(a);
         if (e.getExamType().getExamFee().signum() == 0) {
             a.setStatus("Accepted"); a.setRollNumber(String.format("R%03d%05d", e.getExamID(), a.getApplicationID())); apps.edit(a);
-            msg(true, "Kỳ thi miễn lệ phí: đã được chấp nhận, số báo danh " + a.getRollNumber());
-        } else msg(true, "Đã gửi đơn. Vui lòng nộp lệ phí thi " + e.getExamType().getExamFee() + " USD");
+            msg(true, "Exam information Fee: Completed Accepted, Candidate Number " + a.getRollNumber());
+        } else msg(true, "Completed Submit application. Please submit Fee Exam " + e.getExamType().getExamFee() + " USD");
         exam = null; session = null; return null;
     }
 
     public String pay() {
         Student s = me();
-        if (s == null || target == null) { msg(false, "Vui lòng chọn đơn cần nộp lệ phí"); return null; }
+        if (s == null || target == null) { msg(false, "Please Select application need submit Fee"); return null; }
         ExamApplication a = apps.find(target.getApplicationID());
-        if (!a.getStudent().equals(s) || !"PendingPayment".equals(a.getStatus())) { msg(false, "Đơn này không thể nộp lệ phí"); return null; }
-        if (payments.findBy("application", a).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Đã có thanh toán đang chờ hoặc đã xác nhận"); return null; }
-        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và ngân hàng"); return null; }
-        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
+        if (!a.getStudent().equals(s) || !"PendingPayment".equals(a.getStatus())) { msg(false, "Application This Not can submit Fee"); return null; }
+        if (payments.findBy("application", a).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Completed Has Payment Currently pending or Confirmed"); return null; }
+        if (!"Cash".equals(method) && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Payment DD/Cheque need Number tham Information and Bank"); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Number tham Information only including characters, Number, information information ngang (3-50 registration auto)"); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(a.getExam().getBranch()); p.setFeeType("ExamFee"); p.setApplication(a);
         p.setAmount(a.getExam().getExamType().getExamFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
         String storedProof = null;
         try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
-        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Không thể gửi chứng từ: " + ex.getMessage()); return null; }
-        target = null; ref = bank = null; proofFile = null; method = "Cash"; msg(true, "Đã gửi thông tin lệ phí, chờ tư vấn viên xác nhận"); return null;
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Not can Submit Proof of Payment: " + ex.getMessage()); return null; }
+        target = null; ref = bank = null; proofFile = null; method = "Cash"; msg(true, "Completed Submit Information Fee, pending Advising student Confirm"); return null;
     }
 
     public String cancel(ExamApplication x) {
         ExamApplication a = apps.find(x.getApplicationID());
-        if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, "Không thể hủy đơn này"); return null; }
-        a.setStatus("Cancelled"); apps.edit(a); msg(true, "Đã hủy đơn đăng ký"); return null;
+        if (!a.getStudent().equals(me()) || !"PendingPayment".equals(a.getStatus()) || payments.findBy("application", a).stream().anyMatch(p -> "Confirmed".equals(p.getStatus()))) { msg(false, "Not can Cancel application This"); return null; }
+        a.setStatus("Cancelled"); apps.edit(a); msg(true, "Completed Cancel application Registration"); return null;
     }
     public Exam getExam() { return exam; } public void setExam(Exam v) { exam = v; session = null; }
     public ExamSession getSession() { return session; } public void setSession(ExamSession v) { session = v; }

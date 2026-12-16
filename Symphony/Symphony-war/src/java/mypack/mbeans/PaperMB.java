@@ -53,23 +53,23 @@ public class PaperMB implements Serializable {
     public List<ExamPaper> getList() { List<Subject> ok = getSubjects(); return papers.findAll().stream().filter(p -> auth.hasRole("Advisor") || ok.contains(p.getSubject())).sorted(Comparator.comparing(ExamPaper::getPaperID).reversed()).toList(); }
 
     public String create() {
-        if (!isCanEdit() || subject == null || type == null || title == null || title.isBlank() || !getSubjects().contains(subject)) { msg(false, "Vui lòng nhập tiêu đề, chọn môn và loại bài thi hợp lệ"); return null; }
-        if (nEasy < 0 || nMedium < 0 || nHard < 0 || nEasy + nMedium + nHard < 1) { msg(false, "Số câu mỗi độ khó không được âm và tổng phải từ 1"); return null; }
-        List<Question> chosen = new ArrayList<>(); Random rnd = new Random();
+        if (!isCanEdit() || subject == null || type == null || title == null || title.isBlank() || !getSubjects().contains(subject)) { msg(false, "Please enter Title, Select Course and Exam Type Valid"); return null; }
+        if (nEasy < 0 || nMedium < 0 || nHard < 0 || nEasy + nMedium + nHard < 1) { msg(false, "Number Question Each Level difficulty Not is information and Total must From 1"); return null; }
+        List<Question> forsen = new ArrayList<>(); Random rnd = new Random();
         String[] lv = {"Easy", "Medium", "Hard"}; int[] need = {nEasy, nMedium, nHard};
         for (int i = 0; i < 3; i++) {
             final String d = lv[i];
             List<Question> pool = new ArrayList<>(questions.findBy("subject", subject).stream().filter(q -> "Active".equals(q.getStatus()) && d.equals(q.getDifficulty())).toList());
-            if (pool.size() < need[i]) { msg(false, "Ngân hàng chỉ có " + pool.size() + " câu " + d + " đang hoạt động (cần " + need[i] + ")"); return null; }
-            Collections.shuffle(pool, rnd); chosen.addAll(pool.subList(0, need[i]));
+            if (pool.size() < need[i]) { msg(false, "Bank only Has " + pool.size() + " Question " + d + " Currently active Activity (need " + need[i] + ")"); return null; }
+            Collections.shuffle(pool, rnd); forsen.addAll(pool.subList(0, need[i]));
         }
         ExamPaper p = new ExamPaper(); p.setSubject(subject); p.setExamType(type); p.setTitle(title.trim()); p.setCreatedBy(auth.getUser()); papers.create(p);
-        BigDecimal each = type.getMaxScore().divide(BigDecimal.valueOf(chosen.size()), 2, RoundingMode.DOWN), used = BigDecimal.ZERO;
-        for (int i = 0; i < chosen.size(); i++) {
-            BigDecimal m = i == chosen.size() - 1 ? type.getMaxScore().subtract(used) : each; used = used.add(m);
-            ExamPaperQuestion pq = new ExamPaperQuestion(); pq.setPaperID(p.getPaperID()); pq.setQuestionID(chosen.get(i).getQuestionID()); pq.setMark(m); pq.setSortOrder(i + 1); paperQs.create(pq);
+        BigDecimal each = type.getMaxScore().divide(BigDecimal.valueOf(forsen.size()), 2, RoundingMode.DOWN), used = BigDecimal.ZERO;
+        for (int i = 0; i < forsen.size(); i++) {
+            BigDecimal m = i == forsen.size() - 1 ? type.getMaxScore().subtract(used) : each; used = used.add(m);
+            ExamPaperQuestion pq = new ExamPaperQuestion(); pq.setPaperID(p.getPaperID()); pq.setQuestionID(forsen.get(i).getQuestionID()); pq.setMark(m); pq.setSortOrder(i + 1); paperQs.create(pq);
         }
-        title = null; nEasy = nMedium = nHard = 0; msg(true, "Đã tạo đề thi với " + chosen.size() + " câu"); return null;
+        title = null; nEasy = nMedium = nHard = 0; msg(true, "Completed Create Exam Paper with " + forsen.size() + " Question"); return null;
     }
     public String preview(ExamPaper p) { selected = p; return null; }
     public List<Object[]> getPreview() {
@@ -81,7 +81,7 @@ public class PaperMB implements Serializable {
     }
     public String delete(ExamPaper p) {
         if (!isCanEdit()) return null;
-        String err = papers.deleteSafely(p.getPaperID()); msg(err == null, err == null ? "Đã xóa đề thi" : err.replace("bản ghi liên quan", "kỳ thi đang dùng đề này")); selected = null; return null;
+        String err = papers.deleteSafely(p.getPaperID()); msg(err == null, err == null ? "Completed Delete Exam Paper" : err.replace("Version ghi contact Overview", "Exam Currently User Paper This")); selected = null; return null;
     }
     public String publish(ExamPaper p) {
         if (!auth.hasRole("Admin")) return null;

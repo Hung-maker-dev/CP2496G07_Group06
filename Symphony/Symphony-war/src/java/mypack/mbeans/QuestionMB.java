@@ -58,22 +58,22 @@ public class QuestionMB implements Serializable {
     public String reset() { q = new Question(); opt = new String[4]; ok = new boolean[4]; return null; }
 
     public String save() {
-        if (!allowed(q.getSubject())) { msg(false, "Bạn không được quản lý câu hỏi của môn này"); return null; }
+        if (!allowed(q.getSubject())) { msg(false, "You Not is Management Question of Course This"); return null; }
         List<String> texts = new ArrayList<>(); int correct = 0;
         for (int i = 0; i < 4; i++) if (opt[i] != null && !opt[i].isBlank()) { texts.add(opt[i].trim()); if (ok[i]) correct++; }
-        else if (ok[i]) { msg(false, "Không thể đánh dấu đúng cho đáp án trống"); return null; }
-        if (new HashSet<>(texts).size() != texts.size()) { msg(false, "Các đáp án không được trùng nhau"); return null; }
+        else if (ok[i]) { msg(false, "Not can Evaluate information Correct for answer case available"); return null; }
+        if (new HashSet<>(texts).size() != texts.size()) { msg(false, "All answer case Not is duplicate nhau"); return null; }
         String t = q.getQuestionType();
-        if (texts.size() < 2) { msg(false, "Cần ít nhất 2 đáp án"); return null; }
-        if ("TrueFalse".equals(t) && texts.size() != 2) { msg(false, "Câu Đúng/Sai phải có đúng 2 đáp án"); return null; }
-        if (!"MultiChoice".equals(t) && correct != 1) { msg(false, "Câu này phải có đúng 1 đáp án đúng"); return null; }
-        if ("MultiChoice".equals(t) && (correct < 1 || correct == texts.size())) { msg(false, "Câu nhiều lựa chọn phải có ít nhất 1 đáp án đúng và không phải tất cả"); return null; }
+        if (texts.size() < 2) { msg(false, "Need Few least 2 answer case"); return null; }
+        if ("TrueFalse".equals(t) && texts.size() != 2) { msg(false, "Question Correct/Incorrect must Has Correct 2 answer case"); return null; }
+        if (!"MultiChoice".equals(t) && correct != 1) { msg(false, "Question This must Has Correct 1 answer case Correct"); return null; }
+        if ("MultiChoice".equals(t) && (correct < 1 || correct == texts.size())) { msg(false, "Question Multiple information Select must Has Few least 1 answer case Correct and Not must All"); return null; }
         boolean isNew = q.getQuestionID() == null;
         if (isNew) { q.setCreatedBy(auth.getUser()); questions.create(q); } else { q = questions.edit(q); options.findBy("question", q).forEach(options::remove); }
         int n = 0;
         for (int i = 0; i < 4; i++) if (opt[i] != null && !opt[i].isBlank()) { QuestionOption o = new QuestionOption(); o.setQuestion(q); o.setOptionText(opt[i].trim()); o.setIsCorrect(ok[i]); o.setSortOrder(++n); options.create(o); }
         audit.log(auth.getUser(), isNew ? "Create" : "Update", "Question", q.getQuestionID(), q.getTopic());
-        msg(true, "Đã lưu câu hỏi"); return reset();
+        msg(true, "Completed Save Question"); return reset();
     }
     public String edit(Question x) {
         q = questions.find(x.getQuestionID()); opt = new String[4]; ok = new boolean[4]; int i = 0;
@@ -81,10 +81,10 @@ public class QuestionMB implements Serializable {
         return null;
     }
     public String delete(Question x) {
-        if (!allowed(x.getSubject())) { msg(false, "Bạn không được quản lý câu hỏi của môn này"); return null; }
+        if (!allowed(x.getSubject())) { msg(false, "You Not is Management Question of Course This"); return null; }
         String err = questions.deleteSafely(x.getQuestionID());
         if (err == null) audit.log(auth.getUser(), "Delete", "Question", x.getQuestionID(), x.getTopic());
-        msg(err == null, err == null ? "Đã xóa câu hỏi" : err.replace("bản ghi liên quan", "lần dùng trong đề thi hoặc bài làm")); return null;
+        msg(err == null, err == null ? "Completed Delete Question" : err.replace("Version ghi contact Overview", "information User in Exam Paper or Assignment ism")); return null;
     }
 
     private transient jakarta.servlet.http.Part file;
@@ -93,33 +93,33 @@ public class QuestionMB implements Serializable {
     /** UC17.4 Import Questions from Excel/CSV: SubjectCode, Topic, Type, Difficulty, Content, OptionA-D, Correct (A-D, e.g. A or A;C), optional IRT a, b, c. */
     public String importFile() throws Exception {
         List<String[]> rows;
-        try { rows = SheetReader.read(file); } catch (IllegalArgumentException e) { msg(false, e.getMessage()); return null; } catch (java.io.IOException e) { msg(false, "Không đọc được tệp"); return null; }
-        if (rows.size() > 501) { msg(false, "Tối đa 500 câu hỏi mỗi lần nhập"); return null; }
+        try { rows = SheetReader.read(file); } catch (IllegalArgumentException e) { msg(false, e.getMessage()); return null; } catch (java.io.IOException e) { msg(false, "Not read is File"); return null; }
+        if (rows.size() > 501) { msg(false, "Maximum 500 Question Each information enter"); return null; }
         int ok = 0, bad = 0; List<String> errs = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             String[] r = rows.get(i); if (i == 0 && r.length > 0 && r[0].equalsIgnoreCase("SubjectCode")) continue;
-            try { importRow(r); ok++; } catch (IllegalArgumentException e) { bad++; if (errs.size() < 8) errs.add("Dòng " + (i + 1) + ": " + e.getMessage()); }
+            try { importRow(r); ok++; } catch (IllegalArgumentException e) { bad++; if (errs.size() < 8) errs.add("Information " + (i + 1) + ": " + e.getMessage()); }
         }
-        msg(bad == 0, "Đã nhập " + ok + " câu hợp lệ" + (bad == 0 ? "" : ", " + bad + " dòng lỗi")); errs.forEach(e -> msg(false, e)); return null;
+        msg(bad == 0, "Completed enter " + ok + " Question Valid" + (bad == 0 ? "" : ", " + bad + " information error")); errs.forEach(e -> msg(false, e)); return null;
     }
     private String c(String[] r, int i) { return i < r.length ? r[i].trim() : ""; }
     private void importRow(String[] r) {
-        Subject sub = subjects.findAll().stream().filter(s -> s.getSubjectCode().equalsIgnoreCase(c(r, 0))).findFirst().orElseThrow(() -> new IllegalArgumentException("không có môn học mã " + c(r, 0)));
-        if (!allowed(sub)) throw new IllegalArgumentException("bạn không quản lý môn " + sub.getSubjectCode());
-        String type = Set.of("SingleChoice", "MultiChoice", "TrueFalse").stream().filter(x -> x.equalsIgnoreCase(c(r, 2))).findFirst().orElseThrow(() -> new IllegalArgumentException("loại câu hỏi không hợp lệ"));
-        String diff = Set.of("Easy", "Medium", "Hard").stream().filter(x -> x.equalsIgnoreCase(c(r, 3))).findFirst().orElseThrow(() -> new IllegalArgumentException("độ khó không hợp lệ"));
-        if (c(r, 4).isEmpty()) throw new IllegalArgumentException("thiếu nội dung câu hỏi");
+        Subject sub = subjects.findAll().stream().filter(s -> s.getSubjectCode().equalsIgnoreCase(c(r, 0))).findFirst().orElseThrow(() -> new IllegalArgumentException("Not Has Course Code " + c(r, 0)));
+        if (!allowed(sub)) throw new IllegalArgumentException("You Not Management Course " + sub.getSubjectCode());
+        String type = Set.of("SingleChoice", "MultiChoice", "TrueFalse").stream().filter(x -> x.equalsIgnoreCase(c(r, 2))).findFirst().orElseThrow(() -> new IllegalArgumentException("Type Question Invalid"));
+        String diff = Set.of("Easy", "Medium", "Hard").stream().filter(x -> x.equalsIgnoreCase(c(r, 3))).findFirst().orElseThrow(() -> new IllegalArgumentException("Level difficulty Invalid"));
+        if (c(r, 4).isEmpty()) throw new IllegalArgumentException("Information Content Question");
         List<String> texts = new ArrayList<>(); for (int i = 5; i <= 8; i++) if (!c(r, i).isEmpty()) texts.add(c(r, i));
-        if (texts.size() < 2 || new HashSet<>(texts).size() != texts.size()) throw new IllegalArgumentException("cần ít nhất 2 đáp án khác nhau");
-        if ("TrueFalse".equals(type) && texts.size() != 2) throw new IllegalArgumentException("câu Đúng/Sai cần đúng 2 đáp án");
-        Set<Integer> right = new HashSet<>(); for (String k : c(r, 9).toUpperCase().split("[;,\\s]+")) { if (k.isEmpty()) continue; int idx = k.charAt(0) - 'A'; if (k.length() != 1 || idx < 0 || idx > 3 || c(r, 5 + idx).isEmpty()) throw new IllegalArgumentException("đáp án đúng không hợp lệ"); right.add(idx); }
-        if (!"MultiChoice".equals(type) && right.size() != 1) throw new IllegalArgumentException("cần đúng 1 đáp án đúng");
-        if ("MultiChoice".equals(type) && (right.isEmpty() || right.size() == texts.size())) throw new IllegalArgumentException("câu nhiều lựa chọn cần ít nhất 1 đáp án đúng và không phải tất cả");
+        if (texts.size() < 2 || new HashSet<>(texts).size() != texts.size()) throw new IllegalArgumentException("need Few least 2 answer case information nhau");
+        if ("TrueFalse".equals(type) && texts.size() != 2) throw new IllegalArgumentException("Question Correct/Incorrect need Correct 2 answer case");
+        Set<Integer> right = new HashSet<>(); for (String k : c(r, 9).toUpperCase().split("[;,\\s]+")) { if (k.isEmpty()) continue; int idx = k.charAt(0) - 'A'; if (k.length() != 1 || idx < 0 || idx > 3 || c(r, 5 + idx).isEmpty()) throw new IllegalArgumentException("answer case Correct Invalid"); right.add(idx); }
+        if (!"MultiChoice".equals(type) && right.size() != 1) throw new IllegalArgumentException("need Correct 1 answer case Correct");
+        if ("MultiChoice".equals(type) && (right.isEmpty() || right.size() == texts.size())) throw new IllegalArgumentException("Question Multiple information Select need Few least 1 answer case Correct and Not must All");
         Question x = new Question(); x.setSubject(sub); x.setTopic(c(r, 1).isEmpty() ? null : c(r, 1)); x.setQuestionType(type); x.setDifficulty(diff); x.setContent(c(r, 4)); x.setCreatedBy(auth.getUser());
         try {
             x.setIrtA(c(r, 10).isEmpty() ? BigDecimal.ONE : new BigDecimal(c(r, 10))); x.setIrtB(c(r, 11).isEmpty() ? new BigDecimal("Easy".equals(diff) ? "-1.3" : "Medium".equals(diff) ? "0.2" : "1.6") : new BigDecimal(c(r, 11))); x.setIrtC(c(r, 12).isEmpty() ? new BigDecimal(texts.size() >= 4 ? "0.25" : texts.size() == 3 ? "0.33" : "0.50") : new BigDecimal(c(r, 12)));
-        } catch (NumberFormatException e) { throw new IllegalArgumentException("tham số IRT không phải số"); }
-        if (x.getIrtA().signum() <= 0 || x.getIrtB().abs().compareTo(new BigDecimal("4")) > 0 || x.getIrtC().signum() < 0 || x.getIrtC().compareTo(new BigDecimal("0.5")) > 0) throw new IllegalArgumentException("tham số IRT ngoài khoảng cho phép (a>0, |b|≤4, 0≤c≤0.5)");
+        } catch (NumberFormatException e) { throw new IllegalArgumentException("tham Number IRT Not must Number"); }
+        if (x.getIrtA().signum() <= 0 || x.getIrtB().abs().compareTo(new BigDecimal("4")) > 0 || x.getIrtC().signum() < 0 || x.getIrtC().compareTo(new BigDecimal("0.5")) > 0) throw new IllegalArgumentException("tham Number IRT information range for permission (a>0, |b|≤4, 0≤c≤0.5)");
         questions.create(x); int n = 0;
         for (int i = 0; i < 4; i++) if (!c(r, 5 + i).isEmpty()) { QuestionOption o = new QuestionOption(); o.setQuestion(x); o.setOptionText(c(r, 5 + i)); o.setIsCorrect(right.contains(i)); o.setSortOrder(++n); options.create(o); }
     }

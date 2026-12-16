@@ -55,11 +55,11 @@ public class ProgressMB extends LearningBase {
     }
     public String saveComment() {
         Faculty f = meFaculty();
-        if (!auth.hasRole("Faculty") || f == null || !classOk() || student == null) { msg(false, "Vui lòng chọn lớp của bạn và một sinh viên"); return null; }
-        if (getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Sinh viên không thuộc lớp này"); return null; }
-        if (text == null || text.trim().length() < 5 || text.length() > 1000) { msg(false, "Nhận xét phải từ 5 đến 1000 ký tự"); return null; }
+        if (!auth.hasRole("Faculty") || f == null || !classOk() || student == null) { msg(false, "Please Select Class of You and One Student"); return null; }
+        if (getRows().stream().noneMatch(r -> r[0].equals(student))) { msg(false, "Student Not information Class This"); return null; }
+        if (text == null || text.trim().length() < 5 || text.length() > 1000) { msg(false, "Feedback must From 5 To 1000 registration auto"); return null; }
         StudentFeedback x = new StudentFeedback(); x.setClazz(cls); x.setStudent(student); x.setFaculty(f); x.setFeedbackType("Comment"); x.setContent(text.trim()); feedbacks.create(x);
-        text = null; student = null; msg(true, "Đã lưu nhận xét"); return null;
+        text = null; student = null; msg(true, "Completed Save Feedback"); return null;
     }
     public List<StudentFeedback> getComments() {
         return cls == null || !classOk() ? List.of() : feedbacks.findBy("clazz", cls).stream().filter(f -> "Comment".equals(f.getFeedbackType())).sorted(Comparator.comparing(StudentFeedback::getFeedbackID).reversed()).toList();

@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	SubjectLevelMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -36,7 +36,7 @@ public class SubjectLevelMB extends CrudBase<SubjectLevel> {
 
     @Override protected void beforeSave(SubjectLevel l) {
         for (SubjectLevel o : facade.findBy("subject", l.getSubject()))
-            if (o.getLevel().equals(l.getLevel()) && !o.getSubjectLevelID().equals(l.getSubjectLevelID())) throw new IllegalArgumentException("Môn học này đã có cấu hình cho cấp độ " + l.getLevel());
-        if (l.getMinPlacementScore().compareTo(new java.math.BigDecimal("100")) > 0) throw new IllegalArgumentException("Điểm xếp lớp tối đa 100");
+            if (o.getLevel().equals(l.getLevel()) && !o.getSubjectLevelID().equals(l.getSubjectLevelID())) throw new IllegalArgumentException("Course This Completed Has Configuration for Level " + l.getLevel());
+        if (l.getMinPlacementScore().compareTo(new java.math.BigDecimal("100")) > 0) throw new IllegalArgumentException("Score Class Placement Maximum 100");
     }
 }

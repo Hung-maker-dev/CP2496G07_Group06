@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Chứng chỉ của tôi</h1>
-<h:form styleClass="card"><h:dataTable value="#{certMB.mine}" var="e" styleClass="t"><h:column><f:facet name="header">Lớp</f:facet>#{e.clazz.classCode} - #{e.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">Mã chứng chỉ</f:facet>#{e.certificateCode}</h:column><h:column><f:facet name="header">Ngày cấp</f:facet>#{e.certificateIssuedAt}</h:column><h:column><f:facet name="header">Trạng thái</f:facet>#{e.certificateStatus}</h:column>
-<h:column><h:link outcome="/student/certificate" value="Tải chứng chỉ" rendered="#{e.certificateStatus eq 'Valid'}"><f:param name="id" value="#{e.enrollmentID}"/></h:link></h:column></h:dataTable></h:form>
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Certificate of Info</h1>
+<h:form styleClass="card"><h:dataTable value="#{certMB.mine}" var="e" styleClass="t"><h:column><f:facet name="header">class</f:facet>#{e.clazz.classCode} - #{e.clazz.subject.subjectName}</h:column><h:column><f:facet name="header">code certificate</f:facet>#{e.certificateCode}</h:column><h:column><f:facet name="header">Issue Date</f:facet>#{e.certificateIssuedAt}</h:column><h:column><f:facet name="header">Status</f:facet>#{e.certificateStatus}</h:column>
+<h:column><h:link outcome="/student/certificate" value="Info certificate" rendered="#{e.certificateStatus eq 'Valid'}"><f:param name="id" value="#{e.enrollmentID}"/></h:link></h:column></h:dataTable></h:form>
 </ui:define></ui:composition></html>

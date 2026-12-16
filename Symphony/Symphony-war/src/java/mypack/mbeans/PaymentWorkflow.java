@@ -19,14 +19,14 @@ public class PaymentWorkflow {
     public Payment confirm(Integer paymentId, AppUser actor) {
         Payment payment = payments.find(paymentId);
         if (payment == null || !"Pending".equals(payment.getStatus())) {
-            throw new IllegalStateException("Thanh toán không tồn tại hoặc đã được xử lý");
+            throw new IllegalStateException("Payment Not exist information or Completed is process Management");
         }
 
         LocalDateTime now = LocalDateTime.now();
         if ("Tuition".equals(payment.getFeeType())) {
             Enrollment enrollment = payment.getEnrollment();
             if (enrollment == null || !"Reserved".equals(enrollment.getStatus())) {
-                throw new IllegalStateException("Đăng ký không còn ở trạng thái giữ chỗ");
+                throw new IllegalStateException("Registration Not information information Status hold seat");
             }
             enrollment.setStatus("Enrolled");
             enrollment.setEnrolledAt(now);

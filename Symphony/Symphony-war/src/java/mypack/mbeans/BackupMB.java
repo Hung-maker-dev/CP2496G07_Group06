@@ -42,18 +42,18 @@ public class BackupMB implements Serializable {
 
     public String backup() {
         String name = BackupService.DB + "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")) + ".bak", path = dir() + "\\" + name;
-        try { service.backup(path); audit.log(auth.getUser(), "Backup", "Database", null, path); msg(true, "Đã sao lưu: " + path); }
-        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Không thể sao lưu (kiểm tra thư mục và quyền của SQL Server): " + t.getMessage()); }
+        try { service.backup(path); audit.log(auth.getUser(), "Backup", "Database", null, path); msg(true, "Completed Backup: " + path); }
+        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Backup (check tra Folder and permission of SQL Server): " + t.getMessage()); }
         return null;
     }
     public List<String> getBackups() {
         return logs.findBy("action", "Backup").stream().sorted(Comparator.comparing(AuditLog::getLogID).reversed()).map(AuditLog::getNewValue).filter(Objects::nonNull).limit(30).toList();
     }
     public String restore() {
-        if (selected == null || !getBackups().contains(selected)) { msg(false, "Vui lòng chọn một bản sao lưu trong danh sách"); return null; }
-        if (!"RESTORE".equals(confirm == null ? "" : confirm.trim())) { msg(false, "Gõ đúng chữ RESTORE để xác nhận khôi phục"); return null; }
-        try { service.restore(selected); confirm = null; msg(true, "Đã khôi phục dữ liệu từ " + selected + ". Hãy đăng nhập lại."); }
-        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Không thể khôi phục: " + t.getMessage()); }
+        if (selected == null || !getBackups().contains(selected)) { msg(false, "Please Select One Version Backup in List book"); return null; }
+        if (!"RESTORE".equals(confirm == null ? "" : confirm.trim())) { msg(false, "Enter Correct characters RESTORE to Confirm Restore"); return null; }
+        try { service.restore(selected); confirm = null; msg(true, "Completed Restore Data From " + selected + ". Information Log In again."); }
+        catch (Exception e) { Throwable t = e; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Restore: " + t.getMessage()); }
         return null;
     }
     public String getSelected() { return selected; } public void setSelected(String s) { selected = s; }

@@ -52,16 +52,16 @@ public class ExamReviewMB implements Serializable {
     }
     public List<ExamApplication> getSubmitted() { return exam == null || !getExams().contains(exam) ? List.of() : apps.findBy("exam", exam).stream().filter(a -> a.getSubmittedAt() != null).sorted(Comparator.comparing(ExamApplication::getRollNumber)).toList(); }
     public String open(ExamApplication a) { app = a; correct.clear(); answers.findBy("applicationID", a.getApplicationID()).forEach(x -> correct.put(x.getQuestionID(), Boolean.TRUE.equals(x.getIsCorrect()))); return null; }
-    /** Row: answer, question text, chosen option text. */
+    /** Row: answer, question text, forsen option text. */
     public List<Object[]> getRows() {
         if (app == null) return List.of();
         return answers.findBy("applicationID", app.getApplicationID()).stream().sorted(Comparator.comparing(ExamAnswer::getSortOrder)).map(x -> {
-            Question q = questions.find(x.getQuestionID()); String chosen = options.findBy("question", q).stream().filter(o -> String.valueOf(o.getOptionID()).equals(x.getSelectedOptionIds())).map(QuestionOption::getOptionText).findFirst().orElse("-");
+            Question q = questions.find(x.getQuestionID()); String forsen = options.findBy("question", q).stream().filter(o -> String.valueOf(o.getOptionID()).equals(x.getSelectedOptionIds())).map(QuestionOption::getOptionText).findFirst().orElse("-");
             String right = options.findBy("question", q).stream().filter(o -> Boolean.TRUE.equals(o.getIsCorrect())).map(QuestionOption::getOptionText).collect(Collectors.joining(" | "));
-            return new Object[]{x, q.getContent(), chosen, right}; }).toList();
+            return new Object[]{x, q.getContent(), forsen, right}; }).toList();
     }
     public String save() {
-        if (app == null || !getSubmitted().contains(app)) { msg(false, "Vui lòng chọn bài làm"); return null; }
+        if (app == null || !getSubmitted().contains(app)) { msg(false, "Please Select Assignment ism"); return null; }
         ExamApplication a = apps.find(app.getApplicationID()); Exam ex = a.getExam(); BigDecimal max = ex.getExamType().getMaxScore();
         List<ExamAnswer> list = answers.findBy("applicationID", a.getApplicationID()).stream().sorted(Comparator.comparing(ExamAnswer::getSortOrder)).toList();
         List<AdaptiveEngine.Response> rs = new ArrayList<>(); BigDecimal sum = BigDecimal.ZERO;
@@ -86,7 +86,7 @@ public class ExamReviewMB implements Serializable {
             if ("Final".equals(ex.getExamType().getTypeName()) && ex.getExamType().getPassMark() != null) r.setIsPassed(score.compareTo(ex.getExamType().getPassMark()) >= 0);
             r.setEnteredBy(auth.getUser()); results.edit(r);
         }
-        audit.log(auth.getUser(), "ReviewExam", "ExamApplication", a.getApplicationID(), "Điểm mới " + score); msg(true, "Đã cập nhật bài làm. Điểm mới: " + score); app = null; return null;
+        audit.log(auth.getUser(), "ReviewExam", "ExamApplication", a.getApplicationID(), "Score New " + score); msg(true, "Completed Update Assignment ism. Score New: " + score); app = null; return null;
     }
     public Exam getExam() { return exam; } public void setExam(Exam e) { exam = e; app = null; }
     public ExamApplication getApp() { return app; }

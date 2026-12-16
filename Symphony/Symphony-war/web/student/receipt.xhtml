@@ -3,9 +3,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml">
 <ui:define name="metadata"><f:metadata><f:viewParam name="id" value="#{receiptMB.id}"/></f:metadata></ui:define>
-<ui:define name="content"><h:panelGroup rendered="#{receiptMB.payment != null}"><div class="card" style="max-width:560px"><h2>BIÊN LAI THU TIỀN</h2><p>Số: <b>#{receiptMB.payment.receiptNo}</b> &#160; Ngày: #{receiptMB.payment.receiptIssuedAt}</p>
-<p>Sinh viên: <b>#{receiptMB.payment.student.user.fullName}</b> (#{receiptMB.payment.student.studentCode})</p><p>Chi nhánh: #{receiptMB.payment.branch.branchName}</p>
-<p>Nội dung: #{receiptMB.payment.feeType} &#160; Hình thức: #{receiptMB.payment.method} #{receiptMB.payment.referenceNo}</p><h3>Số tiền: #{receiptMB.payment.amount} USD</h3><p>Người xác nhận: #{receiptMB.payment.confirmedBy.fullName}</p>
-<button class="btn" onclick="window.print()">In biên lai</button></div></h:panelGroup>
-<h:outputText value="Không tìm thấy biên lai." rendered="#{receiptMB.payment == null}"/></ui:define>
+<ui:define name="content"><h:panelGroup rendered="#{receiptMB.payment != null}"><div class="card" style="max-width:560px"><h2>Payment Receipt</h2><p>number: <b>#{receiptMB.payment.receiptNo}</b> &#160; Date: #{receiptMB.payment.receiptIssuedAt}</p>
+<p>Student: <b>#{receiptMB.payment.student.user.fullName}</b> (#{receiptMB.payment.student.studentCode})</p><p>Branch: #{receiptMB.payment.branch.branchName}</p>
+<p>Content: #{receiptMB.payment.feeType} &#160; Method: #{receiptMB.payment.method} #{receiptMB.payment.referenceNo}</p><h3>Amount: #{receiptMB.payment.amount} USD</h3><p>user verify receive: #{receiptMB.payment.confirmedBy.fullName}</p>
+<button class="btn" onclick="window.print()">Print Receipt</button></div></h:panelGroup>
+<h:outputText value="Receipt not found." rendered="#{receiptMB.payment == null}"/></ui:define>
 </ui:composition></html>

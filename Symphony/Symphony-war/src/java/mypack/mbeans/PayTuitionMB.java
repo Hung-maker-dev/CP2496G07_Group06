@@ -49,21 +49,21 @@ public class PayTuitionMB implements Serializable {
     }
     public String submit() {
         Student s = me();
-        if (s == null || enrollment == null) { msg(false, "Vui lòng chọn đăng ký cần đóng học phí"); return null; }
+        if (s == null || enrollment == null) { msg(false, "Please Select Registration need Close Tuition"); return null; }
         Enrollment e = enrollments.find(enrollment.getEnrollmentID());
-        if (!e.getStudent().equals(s) || !"Reserved".equals(e.getStatus())) { msg(false, "Đăng ký này không thể thanh toán"); return null; }
-        if (!e.getPaymentDeadline().isAfter(LocalDateTime.now())) { msg(false, "Đã quá hạn đóng học phí (phải đóng trước ngày khai giảng ít nhất 1 ngày)"); return null; }
-        if (payments.findBy("enrollment", e).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Đã có thanh toán đang chờ xác nhận hoặc đã xác nhận cho đăng ký này"); return null; }
+        if (!e.getStudent().equals(s) || !"Reserved".equals(e.getStatus())) { msg(false, "Registration This Not can Payment"); return null; }
+        if (!e.getPaymentDeadline().isAfter(LocalDateTime.now())) { msg(false, "Completed Over Payment Deadline Tuition (must Close Before Date khai teach Few least 1 Date)"); return null; }
+        if (payments.findBy("enrollment", e).stream().anyMatch(p -> "Pending".equals(p.getStatus()) || "Confirmed".equals(p.getStatus()))) { msg(false, "Completed Has Payment Currently pending Confirm or Confirmed for Registration This"); return null; }
         boolean needRef = !"Cash".equals(method);
-        if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Thanh toán DD/Cheque cần số tham chiếu và tên ngân hàng"); return null; }
-        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Số tham chiếu chỉ gồm chữ, số, dấu gạch ngang (3-50 ký tự)"); return null; }
+        if (needRef && (ref == null || ref.isBlank() || bank == null || bank.isBlank())) { msg(false, "Payment DD/Cheque need Number tham Information and Name Bank"); return null; }
+        if (ref != null && !ref.isBlank() && !ref.matches("^[A-Za-z0-9-]{3,50}$")) { msg(false, "Number tham Information only including characters, Number, information information ngang (3-50 registration auto)"); return null; }
         Payment p = new Payment(); p.setStudent(s); p.setBranch(e.getClazz().getBranch()); p.setFeeType("Tuition"); p.setEnrollment(e);
         p.setAmount(e.getTuitionFee()); p.setMethod(method); p.setReferenceNo(ref == null || ref.isBlank() ? null : ref); p.setBankName(bank == null || bank.isBlank() ? null : bank);
         String storedProof = null;
         try { storedProof = FileStore.saveProof(proofFile); p.setProofUrl(storedProof); payments.create(p); }
-        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Không thể gửi chứng từ: " + ex.getMessage()); return null; }
+        catch (IOException | RuntimeException ex) { FileStore.delete(storedProof); msg(false, "Not can Submit Proof of Payment: " + ex.getMessage()); return null; }
         enrollment = null; ref = bank = null; proofFile = null; method = "Cash";
-        msg(true, "Đã gửi thông tin thanh toán, chờ tư vấn viên xác nhận"); return null;
+        msg(true, "Completed Submit Information Payment, pending Advising student Confirm"); return null;
     }
     public Enrollment getEnrollment() { return enrollment; } public void setEnrollment(Enrollment v) { enrollment = v; }
     public String getMethod() { return method; } public void setMethod(String v) { method = v; }

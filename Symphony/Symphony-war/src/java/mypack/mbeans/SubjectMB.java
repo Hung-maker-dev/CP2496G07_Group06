@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	SubjectMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -27,7 +27,7 @@ public class SubjectMB extends CrudBase<Subject> {
     @Override protected Object idOf(Subject t) { return t.getSubjectID(); }
     @Override protected String idField() { return "subjectID"; }
     @Override protected String[] searchFields() { return new String[]{"subjectCode","subjectName","category"}; }
-    @Override protected String[] uniqueField() { return new String[]{"subjectCode", "Mã môn học"}; }
+    @Override protected String[] uniqueField() { return new String[]{"subjectCode", "Code Course"}; }
     @Override protected Object uniqueValue(Subject t) { return t.getSubjectCode(); }
     @Override public List<?> options(String key) {
         return List.of();

@@ -42,7 +42,7 @@ public class LabStatsMB implements Serializable {
         });
         return out;
     }
-    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, "Khoảng ngày không hợp lệ"); return null; }
+    public String show() { if (from == null || to == null || to.isBefore(from)) msg(false, "Range Date Invalid"); return null; }
     public LocalDate getFrom() { return from; } public void setFrom(LocalDate d) { from = d; }
     public LocalDate getTo() { return to; } public void setTo(LocalDate d) { to = d; }
 }

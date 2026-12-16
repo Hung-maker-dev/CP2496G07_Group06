@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Xác minh chứng chỉ</h1>
-<h:form styleClass="card"><h:inputText value="#{certMB.code}" style="max-width:300px"/> <h:commandButton value="Xác minh" action="#{certMB.verify}" styleClass="btn"/></h:form>
-<h:panelGroup rendered="#{certMB.code != null and certMB.found == null}"><div class="card"><b>KHÔNG HỢP LỆ</b>: không tìm thấy chứng chỉ có mã này.</div></h:panelGroup>
-<h:panelGroup rendered="#{certMB.found != null}"><div class="card"><b>#{certMB.found.certificateStatus eq 'Valid' ? 'HỢP LỆ' : 'ĐÃ BỊ THU HỒI'}</b><p>Người nhận: #{certMB.found.student.user.fullName}</p><p>Môn học: #{certMB.found.clazz.subject.subjectName} (#{certMB.found.clazz.level})</p><p>Ngày cấp: #{certMB.found.certificateIssuedAt}</p></div></h:panelGroup>
+<ui:composition template="/template.xhtml"><ui:define name="content"><h1>Verify Certificate</h1>
+<h:form styleClass="card"><h:inputText value="#{certMB.code}" style="max-width:300px"/> <h:commandButton value="verify minh" action="#{certMB.verify}" styleClass="btn"/></h:form>
+<h:panelGroup rendered="#{certMB.code != null and certMB.found == null}"><div class="card"><b>Invalid</b>: Info search find certificate has code this.</div></h:panelGroup>
+<h:panelGroup rendered="#{certMB.found != null}"><div class="card"><b>#{certMB.found.certificateStatus eq 'Valid' ? 'VALID' : 'REVOKED'}</b><p>Recipient: #{certMB.found.student.user.fullName}</p><p>Course: #{certMB.found.clazz.subject.subjectName} (#{certMB.found.clazz.level})</p><p>Issue Date: #{certMB.found.certificateIssuedAt}</p></div></h:panelGroup>
 </ui:define></ui:composition></html>

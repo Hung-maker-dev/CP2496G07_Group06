@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	ExamResultMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -36,12 +36,12 @@ public class ExamResultMB extends CrudBase<ExamResult> {
     @EJB private SubjectLevelFacade levels;
     @Override protected void beforeSave(ExamResult r) {
         ExamResult old = facade.find(r.getResultID());
-        if (!"Pending".equals(old.getRecheckStatus())) throw new IllegalArgumentException("Chỉ xử lý được yêu cầu phúc khảo đang chờ");
-        if (r.getRecheckNote() == null || r.getRecheckNote().isBlank()) throw new IllegalArgumentException("Vui lòng nhập lý do");
+        if (!"Pending".equals(old.getRecheckStatus())) throw new IllegalArgumentException("Only process Management is request request Recheck Currently pending");
+        if (r.getRecheckNote() == null || r.getRecheckNote().isBlank()) throw new IllegalArgumentException("Please enter Management do");
         Exam ex = r.getApplication().getExam();
-        if (r.getScore().compareTo(ex.getExamType().getMaxScore()) > 0) throw new IllegalArgumentException("Điểm vượt thang điểm tối đa");
+        if (r.getScore().compareTo(ex.getExamType().getMaxScore()) > 0) throw new IllegalArgumentException("Score exceeds thang Score Maximum");
         if ("Rejected".equals(r.getRecheckStatus())) { r.setScore(old.getScore()); return; }
-        if (!"Updated".equals(r.getRecheckStatus())) throw new IllegalArgumentException("Chọn quyết định xử lý");
+        if (!"Updated".equals(r.getRecheckStatus())) throw new IllegalArgumentException("Select decision set process Management");
         r.setOldScore(old.getScore());
         if ("Entrance".equals(ex.getExamType().getTypeName())) {
             SubjectLevel adv = levels.findBy("subject", ex.getPaper().getSubject()).stream().filter(l -> "Advanced".equals(l.getLevel())).findFirst().orElse(null);

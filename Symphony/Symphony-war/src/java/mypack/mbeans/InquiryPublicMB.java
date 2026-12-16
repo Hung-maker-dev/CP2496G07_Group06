@@ -25,27 +25,27 @@ public class InquiryPublicMB implements Serializable {
     @EJB private InquiryFacade inquiryFacade;
     @EJB private BranchFacade branchFacade;
     @EJB private SubjectFacade subjectFacade;
-    private String name, email, phone, message;
+    private String name, Email, phone, message;
     private Branch branch;
     private Subject subject;
 
     private void err(String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, m, null)); }
 
     public String send() {
-        if (!email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) { err("Email không hợp lệ"); return null; }
-        if (phone != null && !phone.isBlank() && !phone.matches("^[0-9]{9,11}$")) { err("Số điện thoại phải gồm 9-11 chữ số"); return null; }
+        if (!Email.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) { err("Email Invalid"); return null; }
+        if (phone != null && !phone.isBlank() && !phone.matches("^[0-9]{9,11}$")) { err("Phone Number must including 9-11 characters Number"); return null; }
         Inquiry q = new Inquiry();
-        q.setFullName(name.trim()); q.setEmail(email.trim()); q.setPhone(phone == null || phone.isBlank() ? null : phone);
+        q.setFullName(name.trim()); q.setEmail(Email.trim()); q.setPhone(phone == null || phone.isBlank() ? null : phone);
         q.setBranch(branch); q.setSubject(subject); q.setMessage(message.trim());
         inquiryFacade.create(q);
-        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Cảm ơn bạn, chúng tôi sẽ liên hệ sớm", null));
-        name = email = phone = message = null; branch = null; subject = null;
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Information information You, information My will contact system information", null));
+        name = Email = phone = message = null; branch = null; subject = null;
         return null;
     }
     public List<Branch> getBranches() { return branchFacade.findBy("status", "Active"); }
     public List<Subject> getSubjects() { return subjectFacade.findBy("status", "Published"); }
     public String getName() { return name; } public void setName(String v) { name = v; }
-    public String getEmail() { return email; } public void setEmail(String v) { email = v; }
+    public String getEmail() { return Email; } public void setEmail(String v) { Email = v; }
     public String getPhone() { return phone; } public void setPhone(String v) { phone = v; }
     public String getMessage() { return message; } public void setMessage(String v) { message = v; }
     public Branch getBranch() { return branch; } public void setBranch(Branch v) { branch = v; }

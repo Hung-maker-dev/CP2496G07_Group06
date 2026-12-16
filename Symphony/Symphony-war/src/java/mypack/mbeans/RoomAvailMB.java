@@ -38,7 +38,7 @@ public class RoomAvailMB implements Serializable {
         if (branch == null || date == null || start == null || end == null || !end.isAfter(start)) return List.of();
         return rooms.findBy("branch", branch).stream().filter(r -> "Active".equals(r.getStatus()) && checker.conflicts(null, null, date, start, end, null, r).isEmpty()).toList();
     }
-    public String search() { if (branch == null || start == null || end == null || !end.isAfter(start)) msg(false, "Vui lòng chọn chi nhánh và khung giờ hợp lệ (giờ kết thúc sau giờ bắt đầu)"); return null; }
+    public String search() { if (branch == null || start == null || end == null || !end.isAfter(start)) msg(false, "Please Select Branch and Time Slot Valid (Time End After Time Start)"); return null; }
     public Branch getBranch() { return branch; } public void setBranch(Branch b) { branch = b; }
     public LocalDate getDate() { return date; } public void setDate(LocalDate d) { date = d; }
     public LocalTime getStart() { return start; } public void setStart(LocalTime t) { start = t; }

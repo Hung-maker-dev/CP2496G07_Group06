@@ -37,12 +37,12 @@ public class ResultPublicMB implements Serializable {
 
     public String search() {
         result = null;
-        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Số báo danh không hợp lệ"); return null; }
+        if (roll == null || !roll.trim().matches("^[A-Za-z0-9]{3,20}$")) { msg(false, "Candidate Number Invalid"); return null; }
         ExamApplication a = apps.findBy("rollNumber", roll.trim().toUpperCase()).stream().findFirst().orElse(null);
-        if (a == null) { msg(false, "Số báo danh không tồn tại"); return null; }
-        if (!Boolean.TRUE.equals(a.getExam().getResultsPublished())) { msg(false, "Kết quả chưa được công bố"); return null; }
+        if (a == null) { msg(false, "Candidate Number Not exist information"); return null; }
+        if (!Boolean.TRUE.equals(a.getExam().getResultsPublished())) { msg(false, "Results No is publish information"); return null; }
         result = results.findBy("application", a).stream().findFirst().orElse(null);
-        if (result == null) msg(false, "Chưa có kết quả cho số báo danh này");
+        if (result == null) msg(false, "No Results for Candidate Number This");
         return null;
     }
     public SubjectLevel getLevel() {

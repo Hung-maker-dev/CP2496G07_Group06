@@ -3,18 +3,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
 <section class="dashboard-toolbar">
-  <div><h1>Dashboard quản trị</h1><p>Tổng quan doanh thu, tuyển sinh, kết quả thi và sử dụng cơ sở vật chất.</p></div>
+  <div><h1>Admin Dashboard</h1><p>Overview revenue, admissions, exam results and use Info facility facility facility quality.</p></div>
   <h:form styleClass="toolbar-actions"><h:selectOneMenu value="#{analyticsMB.type}" onchange="submit()"><f:selectItems value="#{analyticsMB.types}"/></h:selectOneMenu>
-  <h:outputLink value="#{request.contextPath}/admin/analytics-export" styleClass="btn sec"><f:param name="r" value="#{analyticsMB.type}"/>Xuất báo cáo</h:outputLink></h:form>
+  <h:outputLink value="#{request.contextPath}/admin/analytics-export" styleClass="btn sec"><f:param name="r" value="#{analyticsMB.type}"/>export Info report</h:outputLink></h:form>
 </section>
 <section class="kpi-grid">
-  <article class="kpi"><div class="kpi-label">Doanh thu đã xác nhận</div><div class="kpi-value">#{analyticsMB.confirmedRevenue} USD</div><div class="kpi-note">Tổng thanh toán Confirmed</div></article>
-  <article class="kpi"><div class="kpi-label">Sinh viên đang học</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div><div class="kpi-note">Ghi danh Enrolled hoặc Completed</div></article>
-  <article class="kpi"><div class="kpi-label">Tỷ lệ đậu kỳ thi</div><div class="kpi-value">#{analyticsMB.passRate}</div><div class="kpi-note">#{analyticsMB.resultCount} kết quả đã ghi nhận</div></article>
-  <article class="kpi"><div class="kpi-label">Sử dụng lab</div><div class="kpi-value">#{analyticsMB.labSeats == 0 ? '0,0%' : analyticsMB.labBookings * 100 / analyticsMB.labSeats}</div><div class="kpi-note">#{analyticsMB.labBookings} lượt đặt / #{analyticsMB.labSeats} chỗ</div></article>
+  <article class="kpi"><div class="kpi-label">Confirmed Revenue</div><div class="kpi-value">#{analyticsMB.confirmedRevenue} USD</div><div class="kpi-note">total payment Confirmed</div></article>
+  <article class="kpi"><div class="kpi-label">Student currently learning</div><div class="kpi-value">#{analyticsMB.enrolledCount}</div><div class="kpi-note">Enrollment Enrolled or Completed</div></article>
+  <article class="kpi"><div class="kpi-label">rate fee pass Info exam</div><div class="kpi-value">#{analyticsMB.passRate}</div><div class="kpi-note">#{analyticsMB.resultCount} results completed record receive</div></article>
+  <article class="kpi"><div class="kpi-label">use Info lab</div><div class="kpi-value">#{analyticsMB.labSeats == 0 ? '0,0%' : analyticsMB.labBookings * 100 / analyticsMB.labSeats}</div><div class="kpi-note">#{analyticsMB.labBookings} visit book / #{analyticsMB.labSeats} seat</div></article>
 </section>
 <section class="chart-grid">
-  <article class="chart-card"><h2>Doanh thu theo tháng</h2><p class="kpi-note">Học phí, thi và gói lab</p>
+  <article class="chart-card"><h2>Monthly Revenue</h2><p class="kpi-note">Tuition, exam and package lab</p>
     <div class="bar-chart">
       <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:96px"></div><div class="bar-secondary" style="height:32px"></div></div><span class="bar-label">T7</span></div>
       <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:112px"></div><div class="bar-secondary" style="height:38px"></div></div><span class="bar-label">T8</span></div>
@@ -24,11 +24,11 @@
       <div class="bar"><div class="bar-stack"><div class="bar-primary" style="height:152px"></div><div class="bar-secondary" style="height:58px"></div></div><span class="bar-label">T12</span></div>
     </div>
   </article>
-  <article class="chart-card"><h2>Tình trạng tuyển sinh</h2>
+  <article class="chart-card"><h2>Admission Status</h2>
     <div class="kpi-grid" style="grid-template-columns:1fr; gap:10px">
-      <div class="kpi"><div class="kpi-label">Đơn tiếp nhận</div><div class="kpi-value">1.468</div></div>
-      <div class="kpi"><div class="kpi-label">Đã ghi danh</div><div class="kpi-value">1.284</div></div>
-      <div class="kpi"><div class="kpi-label">Tỷ lệ hoàn tất</div><div class="kpi-value">87,5%</div></div>
+      <div class="kpi"><div class="kpi-label">Info continue receive</div><div class="kpi-value">1.468</div></div>
+      <div class="kpi"><div class="kpi-label">Enrolled</div><div class="kpi-value">1.284</div></div>
+      <div class="kpi"><div class="kpi-label">rate fee Info Info</div><div class="kpi-value">87,5%</div></div>
     </div>
   </article>
 </section>

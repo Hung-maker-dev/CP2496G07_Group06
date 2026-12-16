@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	ExamApplicationMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -35,18 +35,18 @@ public class ExamApplicationMB extends CrudBase<ExamApplication> {
     @Inject private AuthMB auth;
     @EJB private PaymentFacade payments;
     @Override protected void beforeSave(ExamApplication a) {
-        if (!"PendingPayment".equals(a.getStatus())) throw new IllegalArgumentException("Chỉ xử lý được đơn đang chờ thanh toán");
-        if (a.getRejectReason() == null || a.getRejectReason().isBlank()) throw new IllegalArgumentException("Vui lòng nhập lý do từ chối");
+        if (!"PendingPayment".equals(a.getStatus())) throw new IllegalArgumentException("Only process Management is application Currently pending Payment");
+        if (a.getRejectReason() == null || a.getRejectReason().isBlank()) throw new IllegalArgumentException("Please enter Rejection Reason");
         a.setStatus("Rejected"); a.setReviewedBy(auth.getUser());
     }
     public String accept(ExamApplication i) {
         ExamApplication a = facade.find(i.getApplicationID());
-        if (!"PendingPayment".equals(a.getStatus())) { msg(false, "Đơn không ở trạng thái chờ thanh toán"); return null; }
+        if (!"PendingPayment".equals(a.getStatus())) { msg(false, "Application Not information Status pending Payment"); return null; }
         if (a.getExam().getExamType().getExamFee().signum() > 0 && payments.findBy("application", a).stream().noneMatch(p -> "Confirmed".equals(p.getStatus()))) {
-            msg(false, "Chưa có thanh toán lệ phí thi được xác nhận (xác nhận ở mục Xác nhận thanh toán)"); return null;
+            msg(false, "No Payment Fee Exam is Confirm (Confirm information item Confirm Payment)"); return null;
         }
         a.setStatus("Accepted"); a.setReviewedBy(auth.getUser()); a.setRollNumber(String.format("R%03d%05d", a.getExam().getExamID(), a.getApplicationID()));
         if (a.getExamSession() != null) a.setSeatNumber((int) facade.findBy("examSession", a.getExamSession()).stream().filter(x -> "Accepted".equals(x.getStatus())).count() + 1);
-        facade.edit(a); msg(true, "Đã chấp nhận, số báo danh " + a.getRollNumber()); reload(); return null;
+        facade.edit(a); msg(true, "Completed accept Receive, Candidate Number " + a.getRollNumber()); reload(); return null;
     }
 }

@@ -2,14 +2,14 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Thống kê doanh thu</h1>
+<h1>Revenue Statistics</h1>
 <h:form styleClass="card"><div class="grid">
-<h:outputLabel value="Từ ngày (yyyy-MM-dd)"/><h:inputText value="#{revenueMB.from}" converterMessage="Ngày không hợp lệ" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
-<h:outputLabel value="Đến ngày"/><h:inputText value="#{revenueMB.to}" converterMessage="Ngày không hợp lệ" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
-<h:outputLabel value="Nhóm theo"/><h:selectOneMenu value="#{revenueMB.group}"><f:selectItem itemLabel="Ngày" itemValue="day"/><f:selectItem itemLabel="Tháng" itemValue="month"/><f:selectItem itemLabel="Năm" itemValue="year"/></h:selectOneMenu>
-<h:outputLabel value="Loại phí"/><h:selectOneMenu value="#{revenueMB.feeType}"><f:selectItem itemLabel="Tất cả" itemValue=""/><f:selectItem itemValue="ExamFee"/><f:selectItem itemValue="Tuition"/><f:selectItem itemValue="LabPackage"/></h:selectOneMenu>
-<h:outputLabel value="Chi nhánh"/><h:selectOneMenu value="#{revenueMB.branch}" converter="entityConverter"><f:selectItem itemLabel="Tất cả" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{revenueMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
-<span/><h:commandButton value="Xem" action="#{revenueMB.run}" styleClass="btn"/></div></h:form>
-<div class="card"><h:dataTable value="#{revenueMB.rows}" var="r" styleClass="t"><h:column><f:facet name="header">Kỳ</f:facet>#{r[0]}</h:column><h:column><f:facet name="header">Loại phí</f:facet>#{r[1]}</h:column><h:column><f:facet name="header">Chi nhánh</f:facet>#{r[2]}</h:column><h:column><f:facet name="header">Doanh thu (USD)</f:facet>#{r[3]}</h:column><h:column><f:facet name="header">Số giao dịch</f:facet>#{r[4]}</h:column></h:dataTable>
-<p><b>Tổng: #{revenueMB.total} USD</b></p></div>
+<h:outputLabel value="from Date (yyyy-MM-dd)"/><h:inputText value="#{revenueMB.from}" converterMessage="Date Invalid" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="to Date"/><h:inputText value="#{revenueMB.to}" converterMessage="Date Invalid" type="date"><f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/></h:inputText>
+<h:outputLabel value="group theo"/><h:selectOneMenu value="#{revenueMB.group}"><f:selectItem itemLabel="Date" itemValue="day"/><f:selectItem itemLabel="month" itemValue="month"/><f:selectItem itemLabel="year" itemValue="year"/></h:selectOneMenu>
+<h:outputLabel value="Type fee"/><h:selectOneMenu value="#{revenueMB.feeType}"><f:selectItem itemLabel="All" itemValue=""/><f:selectItem itemValue="ExamFee"/><f:selectItem itemValue="Tuition"/><f:selectItem itemValue="LabPackage"/></h:selectOneMenu>
+<h:outputLabel value="Branch"/><h:selectOneMenu value="#{revenueMB.branch}" converter="entityConverter"><f:selectItem itemLabel="All" itemValue="#{null}" noSelectionOption="true"/><f:selectItems value="#{revenueMB.branches}" var="o" itemValue="#{o}" itemLabel="#{o.branchName}"/></h:selectOneMenu>
+<span/><h:commandButton value="View" action="#{revenueMB.run}" styleClass="btn"/></div></h:form>
+<div class="card"><h:dataTable value="#{revenueMB.rows}" var="r" styleClass="t"><h:column><f:facet name="header">Info</f:facet>#{r[0]}</h:column><h:column><f:facet name="header">Type fee</f:facet>#{r[1]}</h:column><h:column><f:facet name="header">Branch</f:facet>#{r[2]}</h:column><h:column><f:facet name="header">revenue (USD)</f:facet>#{r[3]}</h:column><h:column><f:facet name="header">number giao service</f:facet>#{r[4]}</h:column></h:dataTable>
+<p><b>total: #{revenueMB.total} USD</b></p></div>
 </ui:define></ui:composition></html>

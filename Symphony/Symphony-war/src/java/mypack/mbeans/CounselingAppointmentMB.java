@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	CounselingAppointmentMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -37,11 +37,11 @@ public class CounselingAppointmentMB extends CrudBase<CounselingAppointment> {
     }
 
     @Override protected void beforeSave(CounselingAppointment a) {
-        if (!a.getEndTime().isAfter(a.getStartTime())) throw new IllegalArgumentException("Giờ kết thúc phải sau giờ bắt đầu");
-        if (a.getAppointmentID() == null && a.getStartTime().isBefore(java.time.LocalDateTime.now())) throw new IllegalArgumentException("Không thể tạo khung giờ trong quá khứ");
+        if (!a.getEndTime().isAfter(a.getStartTime())) throw new IllegalArgumentException("Time End must After Time Start");
+        if (a.getAppointmentID() == null && a.getStartTime().isBefore(java.time.LocalDateTime.now())) throw new IllegalArgumentException("Not can Create Time Slot in Over past");
     }
     @Override public String delete(CounselingAppointment a) {
-        if ("Booked".equals(a.getStatus())) { msg(false, "Không thể xóa lịch đã có sinh viên đặt"); return null; }
+        if ("Booked".equals(a.getStatus())) { msg(false, "Not can Delete Schedule Completed Has Student book"); return null; }
         return super.delete(a);
     }
 }

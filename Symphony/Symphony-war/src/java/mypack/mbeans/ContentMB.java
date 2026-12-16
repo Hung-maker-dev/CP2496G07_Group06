@@ -61,13 +61,13 @@ public class ContentMB implements Serializable {
     private static boolean contains(String value, String keyword) { return value != null && value.toLowerCase().contains(keyword); }
 
     public String save() {
-        if (type == null || !getTypes().contains(type)) { msg(FacesMessage.SEVERITY_ERROR, "Loại nội dung không hợp lệ"); return null; }
-        if (item.getDisplayOrder() == null || item.getDisplayOrder() < 0) { msg(FacesMessage.SEVERITY_ERROR, "Thứ tự hiển thị không được âm"); return null; }
-        if (item.getTitleEn() == null || item.getTitleEn().isBlank()) { msg(FacesMessage.SEVERITY_ERROR, "Tiêu đề tiếng Anh không được để trống"); return null; }
-        if ("FAQ".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "FAQ phải có câu trả lời bằng ít nhất một ngôn ngữ"); return null; }
-        if ("News".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "Bản tin phải có nội dung bằng ít nhất một ngôn ngữ"); return null; }
+        if (type == null || !getTypes().contains(type)) { msg(FacesMessage.SEVERITY_ERROR, "Content Type Invalid"); return null; }
+        if (item.getDisplayOrder() == null || item.getDisplayOrder() < 0) { msg(FacesMessage.SEVERITY_ERROR, "Display Order Not is information"); return null; }
+        if (item.getTitleEn() == null || item.getTitleEn().isBlank()) { msg(FacesMessage.SEVERITY_ERROR, "Title language Anh Not is to available"); return null; }
+        if ("FAQ".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "FAQ must Has Answer using Few least One language language"); return null; }
+        if ("News".equals(type) && (blank(item.getBodyEn()) && blank(item.getBodyVi()))) { msg(FacesMessage.SEVERITY_ERROR, "News must Has Content using Few least One language language"); return null; }
         if (("Banner".equals(type) || "News".equals(type)) && blank(item.getImageUrl()) && (imageFile == null || imageFile.getSize() == 0)) {
-            msg(FacesMessage.SEVERITY_ERROR, "Banner và bản tin cần có ảnh minh họa"); return null;
+            msg(FacesMessage.SEVERITY_ERROR, "Banner and News need Has Cover Image"); return null;
         }
         item.setContentType(type);
         String oldImage = item.getImageUrl(), newImage = null;
@@ -76,16 +76,16 @@ public class ContentMB implements Serializable {
             if (item.getContentID() == null) { item.setStatus("Draft"); item.setCreatedBy(auth.getUser()); facade.create(item); }
             else {
                 ContentItem persisted = facade.find(item.getContentID());
-                if (persisted == null) throw new IllegalArgumentException("Nội dung không còn tồn tại");
+                if (persisted == null) throw new IllegalArgumentException("Content Not information exist information");
                 facade.edit(item);
             }
         } catch (IOException | RuntimeException ex) {
             if (newImage != null) FileStore.delete(newImage);
             item.setImageUrl(oldImage);
-            msg(FacesMessage.SEVERITY_ERROR, "Không thể lưu nội dung: " + ex.getMessage()); return null;
+            msg(FacesMessage.SEVERITY_ERROR, "Not can Save Content: " + ex.getMessage()); return null;
         }
         if (newImage != null && oldImage != null && !oldImage.equals(newImage)) FileStore.delete(oldImage);
-        msg(FacesMessage.SEVERITY_INFO, "Đã lưu");
+        msg(FacesMessage.SEVERITY_INFO, "Completed Save");
         item = new ContentItem(); imageFile = null; reload(); return null;
     }
 
@@ -97,7 +97,7 @@ public class ContentMB implements Serializable {
         ContentItem existing = facade.find(i.getContentID());
         String err = facade.deleteSafely(i.getContentID());
         if (err == null && existing != null) FileStore.delete(existing.getImageUrl());
-        msg(err == null ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, err == null ? "Đã xóa" : err);
+        msg(err == null ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, err == null ? "Completed Delete" : err);
         reload(); return null;
     }
 

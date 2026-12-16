@@ -38,7 +38,7 @@ public class StudentPaperMB implements Serializable {
     private Student me() { return students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); }
     public List<ExamApplication> getList() { Student s = me(); return s == null ? List.of() : apps.findBy("student", s).stream().filter(a -> a.getSubmittedAt() != null && Boolean.TRUE.equals(a.getExam().getPaper().getIsPublished())).toList(); }
     public String open(ExamApplication a) { app = getList().contains(a) ? a : null; return null; }
-    /** Row: order, content, options, chosen option id, answered correctly. */
+    /** Row: order, content, options, forsen option id, answered correctly. */
     public List<Object[]> getRows() {
         if (app == null) return List.of();
         Map<Integer, ExamAnswer> ans = answers.findBy("applicationID", app.getApplicationID()).stream().collect(Collectors.toMap(ExamAnswer::getQuestionID, x -> x));

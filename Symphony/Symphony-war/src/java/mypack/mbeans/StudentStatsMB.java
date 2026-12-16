@@ -27,7 +27,7 @@ public class StudentStatsMB {
         if (all == null) all = facade.findAll();
         return new TreeMap<>(all.stream().collect(Collectors.groupingBy(f, Collectors.counting()))).entrySet().stream().toList();
     }
-    public List<Map.Entry<String, Long>> getByBranch() { return by(s -> s.getUser().getBranch() == null ? "(Chưa gán)" : s.getUser().getBranch().getBranchName()); }
+    public List<Map.Entry<String, Long>> getByBranch() { return by(s -> s.getUser().getBranch() == null ? "(No information)" : s.getUser().getBranch().getBranchName()); }
     public List<Map.Entry<String, Long>> getByStatus() { return by(Student::getStatus); }
-    public List<Map.Entry<String, Long>> getByGender() { return by(s -> s.getGender() == null ? "(Chưa rõ)" : s.getGender()); }
+    public List<Map.Entry<String, Long>> getByGender() { return by(s -> s.getGender() == null ? "(No information)" : s.getGender()); }
 }

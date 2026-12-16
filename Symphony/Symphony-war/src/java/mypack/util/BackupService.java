@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	BackupService.java
-//  Purpose		:	UC10.2 Back Up and Restore Data. BACKUP/RESTORE cannot run inside a transaction, so this bean uses plain JDBC with no transaction.
+//  Purpose		:	UC10.2 Back Up and Restore Data. BACKUP/RESTORE cannot run inside a transaction, so Exams bean uses plain JDBC with no transaction.
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -16,7 +16,7 @@ import java.sql.Connection;
 import java.sql.Statement;
 import javax.sql.DataSource;
 
-/** UC10.2 Back Up and Restore Data. BACKUP/RESTORE cannot run inside a transaction, so this bean uses plain JDBC with no transaction. */
+/** UC10.2 Back Up and Restore Data. BACKUP/RESTORE cannot run inside a transaction, so Exams bean uses plain JDBC with no transaction. */
 @Stateless
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 public class BackupService {

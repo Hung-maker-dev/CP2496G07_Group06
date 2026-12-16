@@ -46,16 +46,16 @@ public class TimetableMB implements Serializable {
     public void classChanged(jakarta.faces.event.ValueChangeEvent e) { cls = (Clazz) e.getNewValue(); room = cls == null ? null : cls.getRoom(); sel = null; }
 
     private String generate(boolean fromToday) {
-        if (cls == null || days.isEmpty() || start == null || end == null) { msg(false, "Vui lòng chọn lớp, các thứ trong tuần và giờ học"); return null; }
-        if (!end.isAfter(start)) { msg(false, "Giờ kết thúc phải sau giờ bắt đầu"); return null; }
-        if (room != null && !getRooms().contains(room)) { msg(false, "Phòng không hợp lệ hoặc không đủ sức chứa"); return null; }
+        if (cls == null || days.isEmpty() || start == null || end == null) { msg(false, "Please Select Class, All day in week and Time Learning"); return null; }
+        if (!end.isAfter(start)) { msg(false, "Time End must After Time Start"); return null; }
+        if (room != null && !getRooms().contains(room)) { msg(false, "Room Invalid or Not enough Capacity"); return null; }
         List<ClassSession> old = sessions.findBy("clazz", cls);
-        if (!fromToday && !old.isEmpty()) { msg(false, "Lớp đã có thời khóa biểu, hãy dùng \"Tạo lại từ ngày mai\""); return null; }
+        if (!fromToday && !old.isEmpty()) { msg(false, "Class Completed Has Timetable, information User \"Create again From Date mai\""); return null; }
         LocalDate from = fromToday ? (LocalDate.now().plusDays(1).isAfter(cls.getStartDate()) ? LocalDate.now().plusDays(1) : cls.getStartDate()) : cls.getStartDate();
-        if (from.isAfter(cls.getEndDate())) { msg(false, "Lớp đã hết thời gian học"); return null; }
+        if (from.isAfter(cls.getEndDate())) { msg(false, "Class Completed information Time Learning"); return null; }
         List<LocalDate> dates = new ArrayList<>();
         for (LocalDate d = from; !d.isAfter(cls.getEndDate()); d = d.plusDays(1)) if (days.contains(d.getDayOfWeek().name())) dates.add(d);
-        if (dates.isEmpty() || dates.size() > 200) { msg(false, dates.isEmpty() ? "Không có ngày học nào trong khoảng thời gian của lớp" : "Quá nhiều buổi học (tối đa 200)"); return null; }
+        if (dates.isEmpty() || dates.size() > 200) { msg(false, dates.isEmpty() ? "Not Has Date Learning which in range Time of Class" : "Over Multiple session Learning (Maximum 200)"); return null; }
         Set<LocalDate> preservedDates = new HashSet<>();
         for (ClassSession s : old) {
             if ((fromToday && s.getSessionDate().isBefore(from)) || !attendance.findBy("session", s).isEmpty()) preservedDates.add(s.getSessionDate());
@@ -72,7 +72,7 @@ public class TimetableMB implements Serializable {
             conflicts.addAll(candidateConflicts);
         }
         if (assigned == null) {
-            if (conflicts.isEmpty()) msg(false, "Không tìm thấy phòng phù hợp cho lớp này");
+            if (conflicts.isEmpty()) msg(false, "Not Found Room information valid for Class This");
             else conflicts.stream().limit(5).forEach(m -> msg(false, m));
             return null;
         }
@@ -86,35 +86,35 @@ public class TimetableMB implements Serializable {
         int created = 0;
         for (LocalDate d : dates) {
             if (preservedDates.contains(d)) continue;
-            ClassSession s = new ClassSession(); s.setClazz(cls); s.setSessionDate(d); s.setStartTime(start); s.setEndTime(end); s.setFaculty(cls.getFaculty()); s.setRoom(room); s.setTopic("Buổi học " + (++n)); sessions.create(s); created++;
+            ClassSession s = new ClassSession(); s.setClazz(cls); s.setSessionDate(d); s.setStartTime(start); s.setEndTime(end); s.setFaculty(cls.getFaculty()); s.setRoom(room); s.setTopic("Session Learning " + (++n)); sessions.create(s); created++;
         }
-        msg(true, "Đã tạo " + created + " buổi mới; giữ lại " + keep + " buổi đã có điểm danh hoặc đã diễn ra"); return null;
+        msg(true, "Completed Create " + created + " session New; hold again " + keep + " session Completed Has Attendance or Completed information ra"); return null;
     }
     public String create() { return generate(false); }
     public String regenerate() { return generate(true); }
     public String deleteAll() {
-        if (cls == null || !cls.getStartDate().isAfter(LocalDate.now())) { msg(false, "Chỉ xóa được thời khóa biểu của lớp chưa bắt đầu"); return null; }
+        if (cls == null || !cls.getStartDate().isAfter(LocalDate.now())) { msg(false, "Only Delete is Timetable of Class Not Started"); return null; }
         List<ClassSession> l = sessions.findBy("clazz", cls);
-        if (l.stream().anyMatch(s -> !attendance.findBy("session", s).isEmpty())) { msg(false, "Đã có dữ liệu điểm danh, không thể xóa"); return null; }
-        l.forEach(sessions::remove); msg(true, "Đã xóa thời khóa biểu của lớp"); return null;
+        if (l.stream().anyMatch(s -> !attendance.findBy("session", s).isEmpty())) { msg(false, "Completed Has Data Attendance, Not can Delete"); return null; }
+        l.forEach(sessions::remove); msg(true, "Completed Delete Timetable of Class"); return null;
     }
     public String select(ClassSession s) { sel = s; newDate = s.getSessionDate(); newStart = s.getStartTime(); newEnd = s.getEndTime(); return null; }
     public String move() {
-        if (cls == null || sel == null || newDate == null || newStart == null || newEnd == null) { msg(false, "Vui lòng chọn lớp, buổi học và nhập đủ ngày giờ mới"); return null; }
-        if (!newEnd.isAfter(newStart)) { msg(false, "Giờ kết thúc phải sau giờ bắt đầu"); return null; }
-        if (newDate.isBefore(LocalDate.now()) || newDate.isBefore(cls.getStartDate()) || newDate.isAfter(cls.getEndDate())) { msg(false, "Ngày mới phải từ hôm nay và nằm trong thời gian của lớp"); return null; }
+        if (cls == null || sel == null || newDate == null || newStart == null || newEnd == null) { msg(false, "Please Select Class, session Learning and enter enough Date Time New"); return null; }
+        if (!newEnd.isAfter(newStart)) { msg(false, "Time End must After Time Start"); return null; }
+        if (newDate.isBefore(LocalDate.now()) || newDate.isBefore(cls.getStartDate()) || newDate.isAfter(cls.getEndDate())) { msg(false, "Date New must From information nay and information in Time of Class"); return null; }
         ClassSession s = sessions.find(sel.getSessionID());
-        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Buổi học không thuộc lớp đang chọn hoặc đã bị hủy"); return null; }
-        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Buổi học đã điểm danh, không thể dời"); return null; }
+        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Session Learning Not information Class Currently Select or Completed is Cancel"); return null; }
+        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Session Learning Completed Attendance, Not can move"); return null; }
         List<String> cf = checker.conflicts(s.getSessionID(), cls.getClassID(), newDate, newStart, newEnd, s.getFaculty(), s.getRoom());
         if (!cf.isEmpty()) { cf.forEach(m -> msg(false, m)); return null; }
-        s.setSessionDate(newDate); s.setStartTime(newStart); s.setEndTime(newEnd); sessions.edit(s); sel = null; msg(true, "Đã dời buổi học"); return null;
+        s.setSessionDate(newDate); s.setStartTime(newStart); s.setEndTime(newEnd); sessions.edit(s); sel = null; msg(true, "Completed move session Learning"); return null;
     }
     public String cancelSession() {
-        if (cls == null || sel == null) { msg(false, "Vui lòng chọn lớp và buổi học cần hủy"); return null; } ClassSession s = sessions.find(sel.getSessionID());
-        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Buổi học không thuộc lớp đang chọn hoặc đã bị hủy"); return null; }
-        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Buổi học đã điểm danh, không thể hủy"); return null; }
-        s.setStatus("Cancelled"); sessions.edit(s); sel = null; msg(true, "Đã hủy buổi học"); return null;
+        if (cls == null || sel == null) { msg(false, "Please Select Class and session Learning need Cancel"); return null; } ClassSession s = sessions.find(sel.getSessionID());
+        if (s == null || !s.getClazz().equals(cls) || "Cancelled".equals(s.getStatus())) { msg(false, "Session Learning Not information Class Currently Select or Completed is Cancel"); return null; }
+        if (!attendance.findBy("session", s).isEmpty()) { msg(false, "Session Learning Completed Attendance, Not can Cancel"); return null; }
+        s.setStatus("Cancelled"); sessions.edit(s); sel = null; msg(true, "Completed Cancel session Learning"); return null;
     }
     public Clazz getCls() { return cls; } public void setCls(Clazz c) { cls = c; }
     public List<String> getDays() { return days; } public void setDays(List<String> d) { days = d; }

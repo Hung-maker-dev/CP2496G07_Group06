@@ -28,29 +28,29 @@ public class StudentCreateMB implements Serializable {
     @EJB private AppUserFacade users;
     @EJB private StudentFacade students;
     @EJB private BranchFacade branches;
-    private String name, email, phone, address, gender, password;
+    private String name, Email, phone, address, gender, password;
     private LocalDate dob;
     private Branch branch;
     private void msg(boolean ok, String m) { FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(ok ? FacesMessage.SEVERITY_INFO : FacesMessage.SEVERITY_ERROR, m, null)); }
 
     public String save() {
         try {
-            if (dob.isAfter(LocalDate.now()) || dob.isBefore(LocalDate.of(1940, 1, 1))) { msg(false, "Ngày sinh không hợp lệ (không được ở tương lai)"); return null; }
-            if (!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Mật khẩu ban đầu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số"); return null; }
-            String e = email.trim().toLowerCase();
-            if (users.existsBy("email", e, "userID", null)) { msg(false, "Email đã tồn tại"); return null; }
+            if (dob.isAfter(LocalDate.now()) || dob.isBefore(LocalDate.of(1940, 1, 1))) { msg(false, "Date of Birth Invalid (Not is information future lai)"); return null; }
+            if (!password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Password ban start Minimum 8 registration auto, including characters hoa, characters Standard and Number"); return null; }
+            String e = Email.trim().toLowerCase();
+            if (users.existsBy("email", e, "userID", null)) { msg(false, "Email Completed exist information"); return null; }
             AppUser u = new AppUser(); u.setEmail(e); u.setFullName(name.trim()); u.setPhone(phone); u.setRole("Student"); u.setBranch(branch);
             u.setPasswordHash(PasswordUtil.hash(password)); u.setIsEmailVerified(true); users.create(u);
             Student s = new Student(); s.setUser(u); s.setStudentCode("SV" + String.format("%06d", u.getUserID()));
             s.setDateOfBirth(dob); s.setGender(gender); s.setAddress(address); students.create(s);
-            msg(true, "Đã tạo hồ sơ sinh viên " + s.getStudentCode());
-            name = email = phone = address = gender = password = null; dob = null; branch = null;
-        } catch (Exception ex) { Throwable t = ex; while (t.getCause() != null) t = t.getCause(); msg(false, "Không thể lưu: " + t.getMessage()); }
+            msg(true, "Completed Create Profile Student " + s.getStudentCode());
+            name = Email = phone = address = gender = password = null; dob = null; branch = null;
+        } catch (Exception ex) { Throwable t = ex; while (t.getCause() != null) t = t.getCause(); msg(false, "Not can Save: " + t.getMessage()); }
         return null;
     }
     public List<Branch> getBranches() { return branches.findBy("status", "Active"); }
     public String getName() { return name; } public void setName(String v) { name = v; }
-    public String getEmail() { return email; } public void setEmail(String v) { email = v; }
+    public String getEmail() { return Email; } public void setEmail(String v) { Email = v; }
     public String getPhone() { return phone; } public void setPhone(String v) { phone = v; }
     public String getAddress() { return address; } public void setAddress(String v) { address = v; }
     public String getGender() { return gender; } public void setGender(String v) { gender = v; }

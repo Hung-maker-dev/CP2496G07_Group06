@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<h1>Tra cứu kết quả thi</h1>
-<h:form styleClass="card"><h:inputText value="#{resultPublicMB.roll}" style="max-width:240px"/> <h:commandButton value="Tra cứu" action="#{resultPublicMB.search}" styleClass="btn"/></h:form>
-<h:panelGroup rendered="#{resultPublicMB.result != null}"><div class="card"><h3>#{resultPublicMB.result.application.exam.title}</h3><p>Điểm: <b>#{resultPublicMB.result.score}</b></p>
-<h:panelGroup rendered="#{resultPublicMB.result.suggestedLevel != null}"><p>Cấp độ đề xuất: <span class="badge">#{resultPublicMB.result.suggestedLevel}</span></p><p>Học phí: #{resultPublicMB.level.tuitionFee} USD (#{resultPublicMB.level.durationMonths} tháng)</p><p>Hạn đóng học phí: #{resultPublicMB.lastPayDate}</p></h:panelGroup></div></h:panelGroup>
+<h1>Check Exam Results</h1>
+<h:form styleClass="card"><h:inputText value="#{resultPublicMB.roll}" style="max-width:240px"/> <h:commandButton value="answer check" action="#{resultPublicMB.search}" styleClass="btn"/></h:form>
+<h:panelGroup rendered="#{resultPublicMB.result != null}"><div class="card"><h3>#{resultPublicMB.result.application.exam.title}</h3><p>Score: <b>#{resultPublicMB.result.score}</b></p>
+<h:panelGroup rendered="#{resultPublicMB.result.suggestedLevel != null}"><p>Recommended Level: <span class="badge">#{resultPublicMB.result.suggestedLevel}</span></p><p>Tuition: #{resultPublicMB.level.tuitionFee} USD (#{resultPublicMB.level.durationMonths} month)</p><p>Payment Deadline tuition: #{resultPublicMB.lastPayDate}</p></h:panelGroup></div></h:panelGroup>
 </ui:define></ui:composition></html>

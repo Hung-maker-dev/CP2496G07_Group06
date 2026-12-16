@@ -57,30 +57,30 @@ public class PaperEditMB implements Serializable {
         return questions.findBy("subject", paper.getSubject()).stream().filter(q -> "Active".equals(q.getStatus()) && !in.contains(q.getQuestionID())).toList();
     }
     public String add() {
-        if (paper == null || addQ == null) { msg(false, "Vui lòng chọn đề thi và câu hỏi"); return null; }
-        if (isLocked()) { msg(false, "Đề thi đã được dùng trong kỳ thi có thí sinh đăng ký, không thể sửa"); return null; }
-        if (!getBank().contains(addQ)) { msg(false, "Câu hỏi không hợp lệ hoặc đã có trong đề"); return null; }
+        if (paper == null || addQ == null) { msg(false, "Please Select Exam Paper and Question"); return null; }
+        if (isLocked()) { msg(false, "Exam Paper Completed is User in Exam Has candidate Student Registration, Not can Edit"); return null; }
+        if (!getBank().contains(addQ)) { msg(false, "Question Invalid or Completed Has in Paper"); return null; }
         ExamPaperQuestion q = new ExamPaperQuestion(); q.setPaperID(paper.getPaperID()); q.setQuestionID(addQ.getQuestionID()); q.setMark(BigDecimal.ONE);
-        q.setSortOrder(paperQs.findBy("paperID", paper.getPaperID()).stream().mapToInt(ExamPaperQuestion::getSortOrder).max().orElse(0) + 1); paperQs.create(q); addQ = null; load(); msg(true, "Đã thêm câu hỏi, hãy chỉnh điểm rồi lưu"); return null;
+        q.setSortOrder(paperQs.findBy("paperID", paper.getPaperID()).stream().mapToInt(ExamPaperQuestion::getSortOrder).max().orElse(0) + 1); paperQs.create(q); addQ = null; load(); msg(true, "Completed Add Question, information edit Score then Save"); return null;
     }
     public String save() {
         if (paper == null) return null;
-        if (isLocked()) { msg(false, "Đề thi đã được dùng trong kỳ thi có thí sinh đăng ký, không thể sửa"); return null; }
+        if (isLocked()) { msg(false, "Exam Paper Completed is User in Exam Has candidate Student Registration, Not can Edit"); return null; }
         List<ExamPaperQuestion> all = paperQs.findBy("paperID", paper.getPaperID()), keep = new ArrayList<>(); Map<Integer, BigDecimal> m = new HashMap<>(); Map<Integer, Integer> o = new HashMap<>(); Set<Integer> used = new HashSet<>(); BigDecimal sum = BigDecimal.ZERO;
         for (ExamPaperQuestion q : all) {
             if (Boolean.TRUE.equals(removes.get(q.getQuestionID()))) continue;
             BigDecimal mk; int od;
-            try { mk = new BigDecimal(marks.get(q.getQuestionID()).trim()); od = Integer.parseInt(orders.get(q.getQuestionID()).trim()); } catch (RuntimeException e) { msg(false, "Điểm và thứ tự phải là số hợp lệ"); return null; }
-            if (mk.signum() <= 0 || od < 1 || !used.add(od)) { msg(false, "Điểm phải lớn hơn 0; thứ tự phải từ 1 và không trùng nhau"); return null; }
+            try { mk = new BigDecimal(marks.get(q.getQuestionID()).trim()); od = Integer.parseInt(orders.get(q.getQuestionID()).trim()); } catch (RuntimeException e) { msg(false, "Score and Display Order must is Number Valid"); return null; }
+            if (mk.signum() <= 0 || od < 1 || !used.add(od)) { msg(false, "Score must information information 0; Display Order must From 1 and Not duplicate nhau"); return null; }
             keep.add(q); m.put(q.getQuestionID(), mk); o.put(q.getQuestionID(), od); sum = sum.add(mk);
         }
-        if (keep.isEmpty()) { msg(false, "Đề thi phải còn ít nhất một câu hỏi"); return null; }
+        if (keep.isEmpty()) { msg(false, "Exam Paper must information Few least One Question"); return null; }
         BigDecimal max = paper.getExamType().getMaxScore();
-        if (sum.compareTo(max) != 0) { msg(false, "Tổng điểm phải bằng thang điểm " + max + " (hiện là " + sum + ")"); return null; }
-        for (Exam e : exams.findBy("paper", paper)) if (Boolean.TRUE.equals(e.getIsAdaptive()) && keep.size() < e.getMaxItems()) { msg(false, "Kỳ thi thích ứng \"" + e.getTitle() + "\" cần ít nhất " + e.getMaxItems() + " câu"); return null; }
+        if (sum.compareTo(max) != 0) { msg(false, "Total Score must using thang Score " + max + " (Current is " + sum + ")"); return null; }
+        for (Exam e : exams.findBy("paper", paper)) if (Boolean.TRUE.equals(e.getIsAdaptive()) && keep.size() < e.getMaxItems()) { msg(false, "Exam Adaptive application \"" + e.getTitle() + "\" need Few least " + e.getMaxItems() + " Question"); return null; }
         for (ExamPaperQuestion q : all) if (!keep.contains(q)) paperQs.remove(q);
         for (ExamPaperQuestion q : keep) { q.setMark(m.get(q.getQuestionID())); q.setSortOrder(o.get(q.getQuestionID())); paperQs.edit(q); }
-        audit.log(auth.getUser(), "Update", "ExamPaper", paper.getPaperID(), "Tổng điểm " + sum); msg(true, "Đã lưu đề thi"); load(); return null;
+        audit.log(auth.getUser(), "Update", "ExamPaper", paper.getPaperID(), "Total Score " + sum); msg(true, "Completed Save Exam Paper"); load(); return null;
     }
     public ExamPaper getPaper() { return paper; }
     public Question getAddQ() { return addQ; } public void setAddQ(Question q) { addQ = q; }

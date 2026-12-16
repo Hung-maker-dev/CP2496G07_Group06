@@ -43,19 +43,19 @@ public class CertificateMB implements java.io.Serializable {
     private Enrollment mine(Enrollment x) { Enrollment e = enrollments.find(x.getEnrollmentID()); return auth.hasRole("Admin") && cls != null && e.getClazz().equals(cls) ? e : null; }
 
     public String issue(Enrollment x, boolean again) {
-        Enrollment e = mine(x); if (e == null) { msg(false, "Không hợp lệ"); return null; }
+        Enrollment e = mine(x); if (e == null) { msg(false, "Invalid"); return null; }
         ExamResult fr = report.finalResult(e.getStudent(), e.getClazz());
-        if (fr == null || !Boolean.TRUE.equals(fr.getIsPassed())) { msg(false, "Sinh viên chưa đạt kỳ thi cuối khóa"); return null; }
-        if (!again && e.getCertificateCode() != null) { msg(false, "Sinh viên đã có chứng chỉ, hãy dùng chức năng cấp lại"); return null; }
-        if (again && e.getCertificateCode() == null) { msg(false, "Sinh viên chưa có chứng chỉ để cấp lại"); return null; }
+        if (fr == null || !Boolean.TRUE.equals(fr.getIsPassed())) { msg(false, "Student No Passed Exam final Course"); return null; }
+        if (!again && e.getCertificateCode() != null) { msg(false, "Student Completed Has Certificate, information User function capability Level again"); return null; }
+        if (again && e.getCertificateCode() == null) { msg(false, "Student No Certificate to Level again"); return null; }
         e.setCertificateCode(newCode()); e.setCertificateStatus("Valid"); e.setCertificateIssuedAt(LocalDate.now()); e.setCertificateRevokeReason(null); e.setStatus("Completed"); enrollments.edit(e);
-        audit.log(auth.getUser(), again ? "Reissue" : "Issue", "Certificate", e.getEnrollmentID(), e.getCertificateCode()); msg(true, "Đã cấp chứng chỉ " + e.getCertificateCode()); return null;
+        audit.log(auth.getUser(), again ? "Reissue" : "Issue", "Certificate", e.getEnrollmentID(), e.getCertificateCode()); msg(true, "Completed Issue Certificate " + e.getCertificateCode()); return null;
     }
     public String revoke(Enrollment x) {
         Enrollment e = mine(x);
-        if (e == null || !"Valid".equals(e.getCertificateStatus())) { msg(false, "Chỉ thu hồi được chứng chỉ đang hiệu lực"); return null; }
-        if (reason == null || reason.trim().length() < 5 || reason.length() > 255) { msg(false, "Lý do thu hồi phải từ 5 đến 255 ký tự"); return null; }
-        e.setCertificateStatus("Revoked"); e.setCertificateRevokeReason(reason.trim()); enrollments.edit(e); audit.log(auth.getUser(), "Revoke", "Certificate", e.getEnrollmentID(), reason.trim()); reason = null; msg(true, "Đã thu hồi chứng chỉ"); return null;
+        if (e == null || !"Valid".equals(e.getCertificateStatus())) { msg(false, "Only thu restore is Certificate Currently validity capacity"); return null; }
+        if (reason == null || reason.trim().length() < 5 || reason.length() > 255) { msg(false, "Management do thu restore must From 5 To 255 registration auto"); return null; }
+        e.setCertificateStatus("Revoked"); e.setCertificateRevokeReason(reason.trim()); enrollments.edit(e); audit.log(auth.getUser(), "Revoke", "Certificate", e.getEnrollmentID(), reason.trim()); reason = null; msg(true, "Completed thu restore Certificate"); return null;
     }
     public List<Enrollment> getMine() { Student s = students.findBy("user", auth.getUser()).stream().findFirst().orElse(null); return s == null ? List.of() : enrollments.findBy("student", s).stream().filter(e -> e.getCertificateCode() != null).toList(); }
     /** Printable certificate: the owner (valid only) or an Admin. */
@@ -66,7 +66,7 @@ public class CertificateMB implements java.io.Serializable {
     }
     /** Public verification. */
     public Enrollment getFound() { return code == null || code.isBlank() ? null : enrollments.findBy("certificateCode", code.trim().toUpperCase()).stream().findFirst().orElse(null); }
-    public String verify() { if (code == null || !code.trim().matches("^[A-Za-z0-9-]{6,30}$")) { msg(false, "Mã chứng chỉ không hợp lệ"); code = null; } return null; }
+    public String verify() { if (code == null || !code.trim().matches("^[A-Za-z0-9-]{6,30}$")) { msg(false, "Code Certificate Invalid"); code = null; } return null; }
     public Clazz getCls() { return cls; } public void setCls(Clazz c) { cls = c; }
     public String getReason() { return reason; } public void setReason(String r) { reason = r; }
     public String getCode() { return code; } public void setCode(String c) { code = c; }

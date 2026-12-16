@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	BranchMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -27,7 +27,7 @@ public class BranchMB extends CrudBase<Branch> {
     @Override protected Object idOf(Branch t) { return t.getBranchID(); }
     @Override protected String idField() { return "branchID"; }
     @Override protected String[] searchFields() { return new String[]{"branchName","address"}; }
-    @Override protected String[] uniqueField() { return new String[]{"branchName", "Tên chi nhánh"}; }
+    @Override protected String[] uniqueField() { return new String[]{"branchName", "Name Branch"}; }
     @Override protected Object uniqueValue(Branch t) { return t.getBranchName(); }
     @Override public List<?> options(String key) {
         return List.of();

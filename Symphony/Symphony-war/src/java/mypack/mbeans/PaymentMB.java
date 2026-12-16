@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	PaymentMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -35,15 +35,15 @@ public class PaymentMB extends CrudBase<Payment> {
     @Inject private AuthMB auth;
     @EJB private PaymentWorkflow workflow;
     @Override protected void beforeSave(Payment p) {
-        if (!"Pending".equals(p.getStatus())) throw new IllegalArgumentException("Chỉ xử lý được thanh toán đang chờ xác nhận");
-        if (p.getRejectReason() == null || p.getRejectReason().isBlank()) throw new IllegalArgumentException("Vui lòng nhập lý do từ chối");
+        if (!"Pending".equals(p.getStatus())) throw new IllegalArgumentException("Only process Management is Payment Currently pending Confirm");
+        if (p.getRejectReason() == null || p.getRejectReason().isBlank()) throw new IllegalArgumentException("Please enter Rejection Reason");
         p.setStatus("Rejected"); p.setConfirmedBy(auth.getUser()); p.setConfirmedAt(java.time.LocalDateTime.now());
     }
     public String confirm(Payment i) {
         try {
             Payment p = workflow.confirm(i.getPaymentID(), auth.getUser());
-            msg(true, "Đã xác nhận, số biên lai " + p.getReceiptNo());
-        } catch (Exception ex) { msg(false, "Không thể xác nhận: " + ex.getMessage()); }
+            msg(true, "Confirmed, Number receipt lai " + p.getReceiptNo());
+        } catch (Exception ex) { msg(false, "Not can Confirm: " + ex.getMessage()); }
         reload(); return null;
     }
 }

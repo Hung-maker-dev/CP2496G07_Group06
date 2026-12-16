@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
-<ui:composition template="/template.xhtml"><ui:define name="title">Giới thiệu Symphony</ui:define><ui:define name="content">
-<header class="feed-header"><span class="section-kicker">Về chúng tôi</span><h1>Đào tạo CNTT cùng Symphony</h1><p>Thông tin về trung tâm, lý do lựa chọn Symphony và cách bắt đầu học.</p></header>
+<ui:composition template="/template.xhtml"><ui:define name="title">About Symphony</ui:define><ui:define name="content">
+<header class="feed-header"><span class="section-kicker">About Us</span><h1>IT Training at Symphony</h1><p>Learn about our center, why students choose Symphony, and how to get started.</p></header>
 <section class="info-page-list">
   <ui:repeat value="#{publicMB.infoPages}" var="page">
     <article class="feed-card info-page-card">
@@ -11,5 +11,5 @@
     </article>
   </ui:repeat>
 </section>
-<h:panelGroup layout="block" rendered="#{empty publicMB.infoPages}" styleClass="empty-state"><h2>Thông tin đang được cập nhật</h2><p>Chúng tôi sẽ sớm bổ sung thông tin về Symphony.</p></h:panelGroup>
+<h:panelGroup layout="block" rendered="#{empty publicMB.infoPages}" styleClass="empty-state"><h2>Information is being updated</h2><p>More information about Symphony will be added soon.</p></h:panelGroup>
 </ui:define></ui:composition></html>

@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	FacultyMB.java
-//  Purpose		:	Lớp hỗ trợ
+//  Purpose		:	Class hỗ trợ
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -43,10 +43,10 @@ public class FacultyMB extends CrudBase<Faculty> {
     private List<Subject> teach = new ArrayList<>();
     public List<Subject> getTeach() { return teach; } public void setTeach(List<Subject> t) { teach = t; }
     @Override protected void beforeSave(Faculty f) {
-        if (f.getUser() == null || !"Faculty".equals(f.getUser().getRole())) throw new IllegalArgumentException("Tài khoản phải có vai trò Faculty");
-        if (facade.findBy("user", f.getUser()).stream().anyMatch(o -> !o.getFacultyID().equals(f.getFacultyID()))) throw new IllegalArgumentException("Tài khoản này đã có hồ sơ giảng viên");
-        if (teach == null || teach.isEmpty()) throw new IllegalArgumentException("Chọn ít nhất một môn học có thể dạy");
-        if (f.getFacultyID() != null) for (Clazz c : classFacade.findBy("faculty", f)) if (!"Finished".equals(c.getStatus()) && !teach.contains(c.getSubject())) throw new IllegalArgumentException("Đang được phân công lớp " + c.getClassCode() + " nên không thể bỏ môn " + c.getSubject().getSubjectName());
+        if (f.getUser() == null || !"Faculty".equals(f.getUser().getRole())) throw new IllegalArgumentException("Account must Has Role Faculty");
+        if (facade.findBy("user", f.getUser()).stream().anyMatch(o -> !o.getFacultyID().equals(f.getFacultyID()))) throw new IllegalArgumentException("Account This Completed Has Profile Instructor");
+        if (teach == null || teach.isEmpty()) throw new IllegalArgumentException("Select Few least One Course Has can teach");
+        if (f.getFacultyID() != null) for (Clazz c : classFacade.findBy("faculty", f)) if (!"Finished".equals(c.getStatus()) && !teach.contains(c.getSubject())) throw new IllegalArgumentException("Currently is Assignment Class " + c.getClassCode() + " should Not can information Course " + c.getSubject().getSubjectName());
     }
     protected void afterSave(Faculty f) {
         teachFacade.findBy("facultyID", f.getFacultyID()).forEach(teachFacade::remove);

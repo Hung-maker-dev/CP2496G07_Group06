@@ -49,17 +49,17 @@ public class ExamMonitorMB implements Serializable {
     public List<Object[]> getRows() {
         if (!ok()) return List.of(); int dur = exam.getExamType().getDurationMinutes();
         return apps.findBy("exam", exam).stream().filter(a -> "Accepted".equals(a.getStatus())).sorted(Comparator.comparing(ExamApplication::getRollNumber)).map(a -> new Object[]{a,
-                a.getSubmittedAt() != null ? "Đã nộp" : a.getStartedAt() != null ? "Đang làm" : "Chưa bắt đầu", answers.findBy("applicationID", a.getApplicationID()).size(),
+                a.getSubmittedAt() != null ? "Submitted" : a.getStartedAt() != null ? "In Progress" : "Not Started", answers.findBy("applicationID", a.getApplicationID()).size(),
                 a.getStartedAt() != null && a.getSubmittedAt() == null ? Math.max(0, Duration.between(LocalDateTime.now(), a.getStartedAt().plusMinutes(dur)).toMinutes()) : "-"}).toList();
     }
     public long count(String state) { return getRows().stream().filter(r -> state.equals(r[1])).count(); }
     public String extend(ExamApplication x) {
         if (!ok()) return null;
-        if (minutes == null || minutes < 1 || minutes > 60) { msg(false, "Thời gian gia hạn phải từ 1 đến 60 phút"); return null; }
+        if (minutes == null || minutes < 1 || minutes > 60) { msg(false, "Time gia deadline must From 1 To 60 minutes"); return null; }
         ExamApplication a = apps.find(x.getApplicationID());
-        if (!a.getExam().equals(exam) || a.getStartedAt() == null || a.getSubmittedAt() != null) { msg(false, "Chỉ gia hạn cho thí sinh đang làm bài"); return null; }
-        a.setStartedAt(a.getStartedAt().plusMinutes(minutes)); apps.edit(a); audit.log(auth.getUser(), "ExtendTime", "ExamApplication", a.getApplicationID(), "+" + minutes + " phút");
-        msg(true, "Đã gia hạn " + minutes + " phút cho " + a.getStudent().getUser().getFullName()); return null;
+        if (!a.getExam().equals(exam) || a.getStartedAt() == null || a.getSubmittedAt() != null) { msg(false, "Only gia deadline for candidate Student In Progress Assignment"); return null; }
+        a.setStartedAt(a.getStartedAt().plusMinutes(minutes)); apps.edit(a); audit.log(auth.getUser(), "ExtendTime", "ExamApplication", a.getApplicationID(), "+" + minutes + " minutes");
+        msg(true, "Completed gia deadline " + minutes + " minutes for " + a.getStudent().getUser().getFullName()); return null;
     }
     public String refresh() { return null; }
     public Exam getExam() { return exam; } public void setExam(Exam e) { exam = e; }

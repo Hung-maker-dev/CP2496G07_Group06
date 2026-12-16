@@ -52,9 +52,9 @@ public class ExamTakeMB implements Serializable {
 
     public String start(ExamApplication a) {
         ExamApplication x = apps.find(a.getApplicationID()); Student s = me();
-        if (s == null || !x.getStudent().equals(s) || !"Accepted".equals(x.getStatus())) { msg(false, "Bạn không có quyền thi bài này"); return null; }
-        if (x.getSubmittedAt() != null) { msg(false, "Bạn đã nộp bài thi này"); return null; }
-        if (!"Open".equals(x.getExam().getStatus())) { msg(false, "Kỳ thi chưa mở hoặc đã đóng"); return null; }
+        if (s == null || !x.getStudent().equals(s) || !"Accepted".equals(x.getStatus())) { msg(false, "You Not Has permission Exam Assignment This"); return null; }
+        if (x.getSubmittedAt() != null) { msg(false, "You Submitted Exam This"); return null; }
+        if (!"Open".equals(x.getExam().getStatus())) { msg(false, "Exam No Open or Completed Close"); return null; }
         if (x.getStartedAt() == null) { x.setStartedAt(LocalDateTime.now()); x = apps.edit(x); }
         app = x; return next();
     }
@@ -68,7 +68,7 @@ public class ExamTakeMB implements Serializable {
     private List<ExamPaperQuestion> paper() { return paperQs.findBy("paperID", app.getExam().getPaper().getPaperID()); }
 
     private String next() {
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Đã hết thời gian làm bài"); return finish(); }
+        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Completed information Time ism Assignment"); return finish(); }
         List<ExamAnswer> g = given(); Exam ex = app.getExam();
         Set<Integer> used = g.stream().map(ExamAnswer::getQuestionID).collect(Collectors.toSet());
         List<ExamPaperQuestion> left = paper().stream().filter(p -> !used.contains(p.getQuestionID())).sorted(Comparator.comparing(ExamPaperQuestion::getSortOrder)).toList();
@@ -87,10 +87,10 @@ public class ExamTakeMB implements Serializable {
 
     public String submit() {
         if (current == null) return null;
-        if (choice == null) { msg(false, "Vui lòng chọn một đáp án"); return null; }
-        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Đã hết thời gian làm bài"); return finish(); }
+        if (choice == null) { msg(false, "Please Select One answer case"); return null; }
+        if (LocalDateTime.now().isAfter(deadline())) { msg(false, "Completed information Time ism Assignment"); return finish(); }
         QuestionOption sel = getChoices().stream().filter(o -> o.getOptionID().equals(choice)).findFirst().orElse(null);
-        if (sel == null) { msg(false, "Đáp án không hợp lệ"); return null; }
+        if (sel == null) { msg(false, "Answer case Invalid"); return null; }
         boolean ok = Boolean.TRUE.equals(sel.getIsCorrect()); Integer qid = current.getQuestionID();
         BigDecimal mark = ok ? paper().stream().filter(p -> p.getQuestionID().equals(qid)).findFirst().get().getMark() : BigDecimal.ZERO;
         List<AdaptiveEngine.Response> rs = new ArrayList<>();
@@ -121,8 +121,8 @@ public class ExamTakeMB implements Serializable {
         submissionWorkflow.submit(app.getApplicationID(), sc, suggestedLevel, passed);
         boolean entranceOnline = "Online".equals(ex.getMode()) && "Entrance".equals(ex.getExamType().getTypeName());
         current = null; app = null;
-        msg(true, entranceOnline ? "Đã nộp bài. Điểm và cấp độ đề xuất đã sẵn sàng trong mục Ghi danh."
-                : "Đã nộp bài. Kết quả sẽ hiển thị khi được công bố.");
+        msg(true, entranceOnline ? "Submitted Assignment. Score and Recommended Level Completed ready filter in item Enrollment."
+                : "Submitted Assignment. Results will display display khi is publish information.");
         return null;
     }
     public Question getCurrent() { return current; }

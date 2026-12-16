@@ -42,7 +42,7 @@ public class SubjectPublicMB implements Serializable {
             if (subject != null && "Published".equals(subject.getStatus())) selected = subject;
         } catch (NumberFormatException ex) {
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, "Mã môn học không hợp lệ", null));
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, "Code Course Invalid", null));
         }
     }
 

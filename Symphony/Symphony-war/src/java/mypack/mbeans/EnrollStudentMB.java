@@ -59,40 +59,40 @@ public class EnrollStudentMB implements Serializable {
     public SubjectLevel fee(Clazz c) { return levels.findBy("subject", c.getSubject()).stream().filter(l -> l.getLevel().equals(c.getLevel())).findFirst().orElse(null); }
 
     public String request(ExamResult r, Clazz c) {
-        if (r == null || c == null || r.getResultID() == null || c.getClassID() == null) { msg(false, "Vui lòng chọn kết quả và lớp học hợp lệ"); return null; }
+        if (r == null || c == null || r.getResultID() == null || c.getClassID() == null) { msg(false, "Please Select Results and Class Valid"); return null; }
         Student s = me(); ExamResult result = results.find(r.getResultID()); Clazz cl = classes.find(c.getClassID());
-        if (s == null) { msg(false, "Không tìm thấy hồ sơ sinh viên"); return null; }
+        if (s == null) { msg(false, "Not Found Profile Student"); return null; }
         if (result == null || cl == null || !result.getApplication().getStudent().equals(s)
                 || !resultAvailable(result.getApplication())
                 || result.getSuggestedLevel() == null
                 || !result.getApplication().getExam().getPaper().getSubject().equals(cl.getSubject())
                 || !result.getSuggestedLevel().equals(cl.getLevel())) {
-            msg(false, "Kết quả không đủ điều kiện để đăng ký lớp đã chọn"); return null;
+            msg(false, "Results Not enough Requirements to Registration Class Completed Select"); return null;
         }
-        if (!"Open".equals(cl.getStatus()) || seats(cl) <= 0) { msg(false, "Lớp đã đóng đăng ký hoặc hết chỗ"); return null; }
+        if (!"Open".equals(cl.getStatus()) || seats(cl) <= 0) { msg(false, "Class Completed Close Registration or information seat"); return null; }
         List<Enrollment> mine = enrollments.findBy("student", s);
-        if (mine.stream().anyMatch(e -> active(e) && e.getClazz().getSubject().equals(cl.getSubject()))) { msg(false, "Bạn đã có đăng ký còn hiệu lực cho môn học này"); return null; }
+        if (mine.stream().anyMatch(e -> active(e) && e.getClazz().getSubject().equals(cl.getSubject()))) { msg(false, "You Completed Has Registration information validity capacity for Course This"); return null; }
         SystemParameter p = params.find("PaymentDeadlineDays");
         int days = p == null ? 1 : Integer.parseInt(p.getParamValue().trim());
         LocalDateTime deadline = cl.getStartDate().atStartOfDay().minusDays(days);
-        if (!deadline.isAfter(LocalDateTime.now())) { msg(false, "Đã quá hạn đăng ký lớp này"); return null; }
+        if (!deadline.isAfter(LocalDateTime.now())) { msg(false, "Completed Over deadline Registration Class This"); return null; }
         SubjectLevel l = fee(cl);
-        if (l == null) { msg(false, "Môn học chưa cấu hình học phí"); return null; }
+        if (l == null) { msg(false, "Course No Configuration Tuition"); return null; }
         Enrollment e = mine.stream().filter(x -> x.getClazz().equals(cl)).findFirst().orElse(null);
-        if (e != null && !"Cancelled".equals(e.getStatus())) { msg(false, "Bạn đã đăng ký lớp này"); return null; }
+        if (e != null && !"Cancelled".equals(e.getStatus())) { msg(false, "You Completed Registration Class This"); return null; }
         if (e == null) { e = new Enrollment(); e.setStudent(s); e.setClazz(cl); }
         e.setApplication(result.getApplication()); e.setTuitionFee(l.getTuitionFee()); e.setStatus("Reserved"); e.setPaymentDeadline(deadline);
         if (e.getEnrollmentID() == null) enrollments.create(e); else enrollments.edit(e);
-        msg(true, "Đã giữ chỗ. Vui lòng đóng học phí trước " + deadline.toLocalDate()); return null;
+        msg(true, "Completed hold seat. Please Close Tuition Before " + deadline.toLocalDate()); return null;
     }
     private String reason;
     /** UC23.3 Request Result Re-check. */
     public String requestRecheck(ExamResult r) {
         ExamResult x = results.find(r.getResultID()); Student s = me();
-        if (s == null || !x.getApplication().getStudent().equals(s) || !Boolean.TRUE.equals(x.getApplication().getExam().getResultsPublished())) { msg(false, "Không thể phúc khảo kết quả này"); return null; }
-        if (!"None".equals(x.getRecheckStatus())) { msg(false, "Kết quả này đã được gửi yêu cầu phúc khảo"); return null; }
-        if (reason == null || reason.trim().length() < 10 || reason.length() > 255) { msg(false, "Lý do phúc khảo phải từ 10 đến 255 ký tự"); return null; }
-        x.setRecheckStatus("Pending"); x.setRecheckReason(reason.trim()); results.edit(x); reason = null; msg(true, "Đã gửi yêu cầu phúc khảo"); return null;
+        if (s == null || !x.getApplication().getStudent().equals(s) || !Boolean.TRUE.equals(x.getApplication().getExam().getResultsPublished())) { msg(false, "Not can Recheck Results This"); return null; }
+        if (!"None".equals(x.getRecheckStatus())) { msg(false, "Results This Completed is Submit request request Recheck"); return null; }
+        if (reason == null || reason.trim().length() < 10 || reason.length() > 255) { msg(false, "Management do Recheck must From 10 To 255 registration auto"); return null; }
+        x.setRecheckStatus("Pending"); x.setRecheckReason(reason.trim()); results.edit(x); reason = null; msg(true, "Completed Submit request request Recheck"); return null;
     }
     public String getReason() { return reason; } public void setReason(String v) { reason = v; }
     public List<Enrollment> getMine() {

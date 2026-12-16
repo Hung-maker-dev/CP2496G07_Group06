@@ -19,11 +19,11 @@ public class ExamSubmissionWorkflow {
         ExamApplication application = applications.find(applicationId);
         if (application == null || !"Accepted".equals(application.getStatus())
                 || !"Online".equals(application.getExam().getMode())) {
-            throw new IllegalStateException("Đơn thi không hợp lệ hoặc chưa được chấp nhận");
+            throw new IllegalStateException("Application Exam Invalid or No Accepted");
         }
         if (application.getSubmittedAt() != null) {
             return results.findBy("application", application).stream().findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Bài thi đã nộp nhưng chưa có kết quả; vui lòng liên hệ tư vấn viên"));
+                    .orElseThrow(() -> new IllegalStateException("Exam Submitted information No Results; Please contact system Advising student"));
         }
 
         ExamResult result = new ExamResult();

@@ -38,13 +38,13 @@ public class AttendanceMB extends LearningBase {
         return null;
     }
     public String save() {
-        if (!auth.hasRole("Faculty") || session == null || !classOk() || !session.getClazz().equals(cls)) { msg(false, "Vui lòng chọn buổi học của lớp bạn đang dạy"); return null; }
-        if (session.getSessionDate().isAfter(LocalDate.now())) { msg(false, "Không thể điểm danh buổi học chưa diễn ra"); return null; }
+        if (!auth.hasRole("Faculty") || session == null || !classOk() || !session.getClazz().equals(cls)) { msg(false, "Please Select session Learning of Class You Currently teach"); return null; }
+        if (session.getSessionDate().isAfter(LocalDate.now())) { msg(false, "Not can Attendance session Learning No information ra"); return null; }
         List<Student> rows = getRows(); Set<String> ok = Set.of("Present", "Absent", "Late", "Excused");
         for (Student s : rows) {
             String st = status.get(s.getStudentID());
-            if (st == null || !ok.contains(st)) { msg(false, "Chưa chọn trạng thái cho " + s.getUser().getFullName()); return null; }
-            String n = note.get(s.getStudentID()); if (n != null && n.length() > 255) { msg(false, "Ghi chú của " + s.getUser().getFullName() + " tối đa 255 ký tự"); return null; }
+            if (st == null || !ok.contains(st)) { msg(false, "No Select Status for " + s.getUser().getFullName()); return null; }
+            String n = note.get(s.getStudentID()); if (n != null && n.length() > 255) { msg(false, "Notes of " + s.getUser().getFullName() + " Maximum 255 registration auto"); return null; }
         }
         Map<Integer, Attendance> old = attendance.findBy("session", session).stream().collect(Collectors.toMap(a -> a.getStudent().getStudentID(), a -> a));
         for (Student s : rows) {
@@ -61,7 +61,7 @@ public class AttendanceMB extends LearningBase {
             long abs = attendance.findBy("student", s).stream().filter(a -> a.getSession().getClazz().equals(cls) && "Absent".equals(a.getStatus())).count();
             if (held > 0 && 100.0 * abs / held > limit) warn.add(s.getUser().getFullName() + " (" + abs + "/" + held + ")");
         }
-        msg(true, "Đã lưu điểm danh" + (warn.isEmpty() ? "" : ". CẢNH BÁO vắng quá " + (int) limit + "%: " + String.join(", ", warn)));
+        msg(true, "Completed Save Attendance" + (warn.isEmpty() ? "" : ". CImage Report Absent Over " + (int) limit + "%: " + String.join(", ", warn)));
         return null;
     }
     /** Student view: own attendance per session. */

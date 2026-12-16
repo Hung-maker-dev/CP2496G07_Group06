@@ -45,41 +45,41 @@ public class PermissionMB implements Serializable {
     public String save() {
         for (RolePermission p : rows) facade.edit(p);
         audit.log(auth.getUser(), "Update", "RolePermission", null, "Role " + role);
-        msg(true, "Đã lưu ma trận phân quyền của vai trò " + role); load(); return null;
+        msg(true, "Completed Save ma matrix Permissions of Role " + role); load(); return null;
     }
     public List<String> getRoles() { return List.of("Student", "Faculty", "Advisor", "Admin"); }
     public List<RolePermission> getRows() { return rows; }
     public String functionName(String code) {
         return switch (code) {
-            case "UC03" -> "Quản lý tài khoản và phân quyền";
-            case "UC04" -> "Hồ sơ sinh viên";
+            case "UC03" -> "Management Account and Permissions";
+            case "UC04" -> "Profile Student";
             case "UC05" -> "Banner";
-            case "UC06" -> "Câu hỏi thường gặp";
-            case "UC07" -> "Tin tức";
-            case "UC08" -> "Chi nhánh";
-            case "UC09" -> "Tư vấn";
-            case "UC10" -> "Cấu hình và sao lưu";
-            case "UC11" -> "Môn học và cấp độ";
-            case "UC12" -> "Lớp học";
-            case "UC13" -> "Ghi danh";
-            case "UC14" -> "Hoạt động học tập";
-            case "UC15" -> "Kết quả và chứng chỉ";
-            case "UC16" -> "Báo cáo khóa học";
-            case "UC17" -> "Ngân hàng câu hỏi";
-            case "UC18" -> "Loại bài thi";
-            case "UC19" -> "Đề thi";
-            case "UC20" -> "Kỳ thi và phiên thi";
-            case "UC21" -> "Đăng ký thi";
-            case "UC22" -> "Thi trực tuyến";
-            case "UC23" -> "Kết quả thi và xếp lớp";
-            case "UC24" -> "Thống kê thi";
-            case "UC25" -> "Hồ sơ giảng viên";
-            case "UC26" -> "Phân công giảng dạy";
-            case "UC27" -> "Phòng học";
-            case "UC28" -> "Thời khóa biểu";
-            case "UC29" -> "Lab và thư viện";
-            case "UC30" -> "Học phí và thanh toán";
-            case "UC31" -> "Báo cáo tổng hợp";
+            case "UC06" -> "Frequently Asked Questions";
+            case "UC07" -> "News";
+            case "UC08" -> "Branch";
+            case "UC09" -> "Advising";
+            case "UC10" -> "Configuration and Backup";
+            case "UC11" -> "Course and Level";
+            case "UC12" -> "Class";
+            case "UC13" -> "Enrollment";
+            case "UC14" -> "Learning Activity";
+            case "UC15" -> "Results and Certificate";
+            case "UC16" -> "Report report Course";
+            case "UC17" -> "Question Bank";
+            case "UC18" -> "Exam Type";
+            case "UC19" -> "Exam Paper";
+            case "UC20" -> "Exam and session Exam";
+            case "UC21" -> "Exam Registration";
+            case "UC22" -> "Exam online online";
+            case "UC23" -> "Exam Results and Class Placement";
+            case "UC24" -> "Exam Statistics";
+            case "UC25" -> "Profile Instructor";
+            case "UC26" -> "Assignment teach teach";
+            case "UC27" -> "Classroom";
+            case "UC28" -> "Timetable";
+            case "UC29" -> "Lab and Library";
+            case "UC30" -> "Tuition and Payment";
+            case "UC31" -> "Report report Total valid";
             default -> code;
         };
     }

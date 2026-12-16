@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	EnrollmentMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -38,23 +38,23 @@ public class EnrollmentMB extends CrudBase<Enrollment> {
     @EJB private SubjectLevelFacade levels;
     @Override protected void beforeSave(Enrollment e) {
         Clazz c = e.getClazz();
-        if (!"Reserved".equals(e.getStatus())) throw new IllegalArgumentException("Chỉ chỉnh được đăng ký đang ở trạng thái giữ chỗ");
-        if (!"Open".equals(c.getStatus())) throw new IllegalArgumentException("Chỉ có thể xếp vào lớp đang mở đăng ký");
+        if (!"Reserved".equals(e.getStatus())) throw new IllegalArgumentException("Only edit is Registration Currently information Status hold seat");
+        if (!"Open".equals(c.getStatus())) throw new IllegalArgumentException("Only Has can arrange ando Open Classes Registration");
         long used = facade.findBy("clazz", c).stream().filter(x -> !x.getEnrollmentID().equals(e.getEnrollmentID()) && ("Reserved".equals(x.getStatus()) || "Enrolled".equals(x.getStatus()))).count();
-        if (used >= c.getCapacity()) throw new IllegalArgumentException("Lớp đã đủ sĩ số");
+        if (used >= c.getCapacity()) throw new IllegalArgumentException("Class Completed enough student Number");
         SubjectLevel l = levels.findBy("subject", c.getSubject()).stream().filter(x -> x.getLevel().equals(c.getLevel())).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Môn học chưa cấu hình học phí cho cấp độ này"));
+                .orElseThrow(() -> new IllegalArgumentException("Course No Configuration Tuition for Level This"));
         e.setTuitionFee(l.getTuitionFee()); e.setConfirmedBy(auth.getUser());
         e.setPaymentDeadline(c.getStartDate().atStartOfDay().minusDays(1));
     }
     public String cancel(Enrollment e) {
         Enrollment c = facade.find(e.getEnrollmentID());
-        if (!"Reserved".equals(c.getStatus())) { msg(false, "Chỉ hủy được đăng ký đang giữ chỗ"); return null; }
+        if (!"Reserved".equals(c.getStatus())) { msg(false, "Only Cancel is Registration Currently hold seat"); return null; }
         c.setStatus("Cancelled"); facade.edit(c); reload(); return null;
     }
     public String cancelOverdue() {
         int n = 0;
         for (Enrollment e : facade.findBy("status", "Reserved")) if (e.getPaymentDeadline().isBefore(java.time.LocalDateTime.now())) { e.setStatus("Cancelled"); facade.edit(e); n++; }
-        msg(true, "Đã giải phóng " + n + " chỗ quá hạn"); reload(); return null;
+        msg(true, "Completed resolve information " + n + " seat Over deadline"); reload(); return null;
     }
 }

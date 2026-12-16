@@ -44,7 +44,7 @@ public class QuestionStatsMB implements Serializable {
         Map<Integer, List<ExamAnswer>> g = answers.findAll().stream().collect(Collectors.groupingBy(ExamAnswer::getQuestionID));
         return questions.findBy("subject", subject).stream().map(q -> {
             List<ExamAnswer> l = g.getOrDefault(q.getQuestionID(), List.of()); long ok = l.stream().filter(a -> Boolean.TRUE.equals(a.getIsCorrect())).count(); double r = l.isEmpty() ? -1 : (double) ok / l.size();
-            String sug = l.size() < 5 ? "Chưa đủ dữ liệu" : r >= 0.8 ? "Easy" : r >= 0.4 ? "Medium" : "Hard";
+            String sug = l.size() < 5 ? "No enough Data" : r >= 0.8 ? "Easy" : r >= 0.4 ? "Medium" : "Hard";
             return new Object[]{q, l.size(), l.isEmpty() ? "-" : String.format("%.0f%%", r * 100), q.getDifficulty(), sug, l.size() >= 5 && !sug.equals(q.getDifficulty())};
         }).toList();
     }

@@ -31,12 +31,12 @@ public final class FileStore {
 
     /** Validates and saves the part; returns the stored name. Throws IllegalArgumentException with a user-friendly message. */
     public static String save(Part part) throws IOException {
-        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) throw new IllegalArgumentException("Vui lòng chọn tệp từ máy tính của bạn");
-        if (part.getSize() > MAX_BYTES) throw new IllegalArgumentException("Tệp vượt quá dung lượng tối đa 10 MB");
+        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) throw new IllegalArgumentException("Please Select File From computer calculate of You");
+        if (part.getSize() > MAX_BYTES) throw new IllegalArgumentException("File exceeds Over Content quantity Maximum 10 MB");
         String name = Paths.get(part.getSubmittedFileName()).getFileName().toString().replaceAll("[^\\w.\\- ]", "_");
         int dot = name.lastIndexOf('.');
         String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase();
-        if (!EXT.contains(ext)) throw new IllegalArgumentException("Định dạng tệp không được hỗ trợ (cho phép: " + ACCEPT + ")");
+        if (!EXT.contains(ext)) throw new IllegalArgumentException("Set format File Not is information information (for permission: " + ACCEPT + ")");
         String stored = UUID.randomUUID().toString().substring(0, 8) + "_" + name;
         try (InputStream in = part.getInputStream()) { Files.copy(in, dir().resolve(stored)); }
         return stored;
@@ -44,12 +44,12 @@ public final class FileStore {
 
     /** Stores a PNG or JPEG after checking both its extension and file signature. */
     public static String saveImage(Part part) throws IOException {
-        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) throw new IllegalArgumentException("Vui lòng chọn ảnh từ máy tính của bạn");
-        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Ảnh vượt quá dung lượng tối đa 5 MB");
+        if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) throw new IllegalArgumentException("Please Select Image From computer calculate of You");
+        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Image exceeds Over Content quantity Maximum 5 MB");
         String original = Paths.get(part.getSubmittedFileName()).getFileName().toString().replaceAll("[^\\w.\\- ]", "_");
         int dot = original.lastIndexOf('.');
         String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase();
-        if (!Set.of("png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Chỉ nhận ảnh PNG hoặc JPEG");
+        if (!Set.of("png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Only Receive Image PNG or JPEG");
 
         String storedName = original.length() > 170 ? original.substring(original.length() - 170) : original;
         String stored = UUID.randomUUID().toString().substring(0, 8) + "_" + storedName;
@@ -58,7 +58,7 @@ public final class FileStore {
             boolean png = header.length == 8 && (header[0] & 0xff) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G'
                     && header[4] == 0x0d && header[5] == 0x0a && header[6] == 0x1a && header[7] == 0x0a;
             boolean jpeg = header.length >= 3 && (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff;
-            if (!("png".equals(ext) && png) && !(("jpg".equals(ext) || "jpeg".equals(ext)) && jpeg)) throw new IllegalArgumentException("Nội dung tệp không phải ảnh PNG hoặc JPEG hợp lệ");
+            if (!("png".equals(ext) && png) && !(("jpg".equals(ext) || "jpeg".equals(ext)) && jpeg)) throw new IllegalArgumentException("Content File Not must Image PNG or JPEG Valid");
             Path target = dir().resolve(stored);
             try (var out = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
                 out.write(header);
@@ -71,11 +71,11 @@ public final class FileStore {
     /** Stores a payment receipt or transfer proof from the supported document and image formats. */
     public static String saveProof(Part part) throws IOException {
         if (part == null || part.getSize() == 0 || part.getSubmittedFileName() == null || part.getSubmittedFileName().isBlank()) return null;
-        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Chứng từ vượt quá dung lượng tối đa 5 MB");
+        if (part.getSize() > MAX_IMAGE_BYTES) throw new IllegalArgumentException("Proof of Payment exceeds Over Content quantity Maximum 5 MB");
         String original = Paths.get(part.getSubmittedFileName()).getFileName().toString().replaceAll("[^\\w.\\- ]", "_");
         int dot = original.lastIndexOf('.');
         String ext = dot < 0 ? "" : original.substring(dot + 1).toLowerCase();
-        if (!Set.of("pdf", "png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Chứng từ chỉ nhận PDF, PNG hoặc JPEG");
+        if (!Set.of("pdf", "png", "jpg", "jpeg").contains(ext)) throw new IllegalArgumentException("Proof of Payment only Receive PDF, PNG or JPEG");
         String storedName = original.length() > 170 ? original.substring(original.length() - 170) : original;
         String stored = UUID.randomUUID().toString().substring(0, 8) + "_" + storedName;
         try (InputStream in = part.getInputStream()) {
@@ -83,7 +83,7 @@ public final class FileStore {
             boolean pdf = "pdf".equals(ext) && header.length >= 5 && header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F' && header[4] == '-';
             boolean png = "png".equals(ext) && header.length == 8 && (header[0] & 0xff) == 0x89 && header[1] == 'P' && header[2] == 'N' && header[3] == 'G' && header[4] == 0x0d && header[5] == 0x0a && header[6] == 0x1a && header[7] == 0x0a;
             boolean jpeg = ("jpg".equals(ext) || "jpeg".equals(ext)) && header.length >= 3 && (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff;
-            if (!(pdf || png || jpeg)) throw new IllegalArgumentException("Nội dung tệp không khớp với định dạng chứng từ");
+            if (!(pdf || png || jpeg)) throw new IllegalArgumentException("Content File Not match with set format Proof of Payment");
             try (var out = Files.newOutputStream(dir().resolve(stored), StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
                 out.write(header);
                 in.transferTo(out);

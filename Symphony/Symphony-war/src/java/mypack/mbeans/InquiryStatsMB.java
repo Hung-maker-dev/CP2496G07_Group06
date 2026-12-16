@@ -26,7 +26,7 @@ public class InquiryStatsMB {
 
     public List<Map.Entry<String, Long>> getByStatus() { return new TreeMap<>(all().stream().collect(Collectors.groupingBy(Inquiry::getStatus, Collectors.counting()))).entrySet().stream().toList(); }
     public List<Map.Entry<String, Long>> getByBranch() {
-        return new TreeMap<>(all().stream().collect(Collectors.groupingBy(i -> i.getBranch() == null ? "(Không chọn)" : i.getBranch().getBranchName(), Collectors.counting()))).entrySet().stream().toList();
+        return new TreeMap<>(all().stream().collect(Collectors.groupingBy(i -> i.getBranch() == null ? "(Not Select)" : i.getBranch().getBranchName(), Collectors.counting()))).entrySet().stream().toList();
     }
     public List<Map.Entry<String, Long>> getByMonth() {
         return new TreeMap<>(all().stream().collect(Collectors.groupingBy(i -> i.getCreatedAt() == null ? "?" : i.getCreatedAt().toString().substring(0, 7), Collectors.counting()))).entrySet().stream().toList();

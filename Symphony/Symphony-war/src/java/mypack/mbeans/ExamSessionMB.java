@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	ExamSessionMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -39,15 +39,15 @@ public class ExamSessionMB extends CrudBase<ExamSession> {
     }
 
     @Override protected void beforeSave(ExamSession s) {
-        if (!s.getEndTime().isAfter(s.getStartTime())) throw new IllegalArgumentException("Giờ kết thúc phải sau giờ bắt đầu");
-        if (s.getExamSessionID() == null && s.getSessionDate().isBefore(java.time.LocalDate.now())) throw new IllegalArgumentException("Ngày thi không được ở quá khứ");
-        if ("Offline".equals(s.getExam().getMode()) && (s.getRoom() == null || s.getInvigilator() == null)) throw new IllegalArgumentException("Thi Offline phải có phòng thi và giám thị");
-        if (s.getRoom() != null && s.getRoom().getCapacity() < s.getCapacity()) throw new IllegalArgumentException("Số thí sinh vượt sức chứa của phòng thi");
+        if (!s.getEndTime().isAfter(s.getStartTime())) throw new IllegalArgumentException("Time End must After Time Start");
+        if (s.getExamSessionID() == null && s.getSessionDate().isBefore(java.time.LocalDate.now())) throw new IllegalArgumentException("Exam Date Not is information Over past");
+        if ("Offline".equals(s.getExam().getMode()) && (s.getRoom() == null || s.getInvigilator() == null)) throw new IllegalArgumentException("Exam Offline must Has Exam Room and Proctor");
+        if (s.getRoom() != null && s.getRoom().getCapacity() < s.getCapacity()) throw new IllegalArgumentException("Number candidate Student exceeds Capacity of Exam Room");
         for (ExamSession o : facade.findBy("sessionDate", s.getSessionDate())) {
             if (java.util.Objects.equals(o.getExamSessionID(), s.getExamSessionID())) continue;
             boolean overlap = o.getStartTime().isBefore(s.getEndTime()) && s.getStartTime().isBefore(o.getEndTime());
-            if (overlap && s.getRoom() != null && s.getRoom().equals(o.getRoom())) throw new IllegalArgumentException("Phòng thi đã được dùng trong khung giờ này");
-            if (overlap && s.getInvigilator() != null && s.getInvigilator().equals(o.getInvigilator())) throw new IllegalArgumentException("Giám thị đã được phân công trong khung giờ này");
+            if (overlap && s.getRoom() != null && s.getRoom().equals(o.getRoom())) throw new IllegalArgumentException("Exam Room Completed is User in Time Slot This");
+            if (overlap && s.getInvigilator() != null && s.getInvigilator().equals(o.getInvigilator())) throw new IllegalArgumentException("Proctor Completed is Assignment in Time Slot This");
         }
     }
 }

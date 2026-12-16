@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	AppUserMB.java
-//  Purpose		:	Managed bean liên kết với giao diện
+//  Purpose		:	Managed bean liên kết with giao diện
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0
@@ -38,11 +38,11 @@ public class AppUserMB extends CrudBase<AppUser> {
     @Inject private AuthMB auth;
     @Override protected void beforeSave(AppUser u) {
         if (u.getUserID() != null) return;
-        if (initialPassword == null || !initialPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) throw new IllegalArgumentException("Mật khẩu ban đầu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số");
+        if (initialPassword == null || !initialPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) throw new IllegalArgumentException("Password ban start Minimum 8 registration auto, including characters hoa, characters Standard and Number");
         u.setPasswordHash(PasswordUtil.hash(initialPassword)); u.setIsEmailVerified(true); u.setEmail(u.getEmail().trim().toLowerCase());
     }
     public String toggleLock(AppUser u) {
-        if (u.getUserID().equals(auth.getUser().getUserID())) { msg(false, "Không thể khóa chính tài khoản đang đăng nhập"); return null; }
+        if (u.getUserID().equals(auth.getUser().getUserID())) { msg(false, "Not can Course information Account Currently Log In"); return null; }
         AppUser c = facade.find(u.getUserID()); c.setStatus("Locked".equals(c.getStatus()) ? "Active" : "Locked"); facade.edit(c); reload(); return null;
     }
 }

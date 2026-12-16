@@ -37,24 +37,24 @@ public class ProfileMB implements Serializable {
 
     @jakarta.annotation.PostConstruct public void init() { u = users.find(auth.getUser().getUserID()); }
     public String save() {
-        if (u.getFullName() == null || u.getFullName().isBlank()) { msg(false, "Họ tên không được để trống"); return null; }
-        if (u.getPhone() != null && !u.getPhone().isBlank() && !u.getPhone().matches("^[0-9]{9,11}$")) { msg(false, "Số điện thoại phải gồm 9-11 chữ số"); return null; }
+        if (u.getFullName() == null || u.getFullName().isBlank()) { msg(false, "Last name Name Not is to available"); return null; }
+        if (u.getPhone() != null && !u.getPhone().isBlank() && !u.getPhone().matches("^[0-9]{9,11}$")) { msg(false, "Phone Number must including 9-11 characters Number"); return null; }
         if (u.getPhone() != null && u.getPhone().isBlank()) u.setPhone(null);
         String oldPhoto = u.getPhotoUrl(), newPhoto = null;
         try {
             if (photoFile != null && photoFile.getSize() > 0) { newPhoto = FileStore.saveImage(photoFile); u.setPhotoUrl(newPhoto); }
             u = users.edit(u); auth.refresh(u);
         } catch (IOException | RuntimeException ex) {
-            FileStore.delete(newPhoto); u.setPhotoUrl(oldPhoto); msg(false, "Không thể cập nhật ảnh đại diện: " + ex.getMessage()); return null;
+            FileStore.delete(newPhoto); u.setPhotoUrl(oldPhoto); msg(false, "Not can Update Profile Photo: " + ex.getMessage()); return null;
         }
         if (newPhoto != null && oldPhoto != null && !oldPhoto.equals(newPhoto)) FileStore.delete(oldPhoto);
-        photoFile = null; msg(true, "Đã cập nhật hồ sơ"); return null;
+        photoFile = null; msg(true, "Completed Update Profile"); return null;
     }
     public String changePassword() {
-        if (!PasswordUtil.verify(oldPw, u.getPasswordHash())) { msg(false, "Mật khẩu hiện tại không đúng"); return null; }
-        if (!newPw.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Mật khẩu mới tối thiểu 8 ký tự, gồm chữ hoa, chữ thường và số"); return null; }
-        if (!newPw.equals(confirmPw)) { msg(false, "Mật khẩu nhập lại không khớp"); return null; }
-        u.setPasswordHash(PasswordUtil.hash(newPw)); u = users.edit(u); oldPw = newPw = confirmPw = null; msg(true, "Đã đổi mật khẩu"); return null;
+        if (!PasswordUtil.verify(oldPw, u.getPasswordHash())) { msg(false, "Password Current Not Correct"); return null; }
+        if (!newPw.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$")) { msg(false, "Password New Minimum 8 registration auto, including characters hoa, characters Standard and Number"); return null; }
+        if (!newPw.equals(confirmPw)) { msg(false, "Password enter again Not match"); return null; }
+        u.setPasswordHash(PasswordUtil.hash(newPw)); u = users.edit(u); oldPw = newPw = confirmPw = null; msg(true, "Completed change Password"); return null;
     }
     public AppUser getU() { return u; }
     public Part getPhotoFile() { return photoFile; } public void setPhotoFile(Part v) { photoFile = v; }

@@ -1,6 +1,6 @@
 //-------------------------- MAIN ----------------------------//
 //  Filename	:	AuditService.java
-//  Purpose		:	Lớp tiện ích
+//  Purpose		:	Class tiện ích
 //  Create date	:	12/12/2026
 //  Author		:	Symphony Team (cp2596g07_g06)
 //  Version		:	1.0

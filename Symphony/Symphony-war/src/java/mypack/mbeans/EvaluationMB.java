@@ -33,13 +33,13 @@ public class EvaluationMB extends LearningBase {
     public List<Enrollment> getEligible() { Student s = meStudent(); return s == null ? List.of() : enrollments.findBy("student", s).stream().filter(this::eligible).toList(); }
     private boolean ok(Integer v) { return v != null && v >= 1 && v <= 5; }
     public String submit() {
-        if (target == null) { msg(false, "Vui lòng chọn khóa học cần đánh giá"); return null; }
+        if (target == null) { msg(false, "Please select a course to evaluate."); return null; }
         Enrollment e = enrollments.find(target.getEnrollmentID());
-        if (!e.getStudent().equals(meStudent()) || !eligible(e)) { msg(false, "Bạn chỉ đánh giá được khóa học đã hoàn thành và chưa đánh giá"); return null; }
-        if (!ok(course) || !ok(facultyRating) || !ok(facility)) { msg(false, "Mỗi tiêu chí phải chấm từ 1 đến 5"); return null; }
-        if (comment != null && comment.length() > 1000) { msg(false, "Nhận xét tối đa 1000 ký tự"); return null; }
+        if (!e.getStudent().equals(meStudent()) || !eligible(e)) { msg(false, "You can only evaluate a completed course that you have not reviewed yet."); return null; }
+        if (!ok(course) || !ok(facultyRating) || !ok(facility)) { msg(false, "Each rating must be between 1 and 5."); return null; }
+        if (comment != null && comment.length() > 1000) { msg(false, "Feedback must be 1,000 characters or fewer."); return null; }
         Evaluation v = new Evaluation(); v.setEnrollment(e); v.setCourseRating(course.shortValue()); v.setFacultyRating(facultyRating.shortValue()); v.setFacilityRating(facility.shortValue()); v.setComment(comment == null || comment.isBlank() ? null : comment.trim());
-        evaluations.create(v); target = null; course = facultyRating = facility = null; comment = null; msg(true, "Cảm ơn bạn đã đánh giá"); return null;
+        evaluations.create(v); target = null; course = facultyRating = facility = null; comment = null; msg(true, "Thank you for your feedback."); return null;
     }
     public List<Evaluation> getReviews() { return cls == null || !classOk() ? List.of() : evaluations.findAll().stream().filter(v -> v.getEnrollment().getClazz().equals(cls)).toList(); }
     private String avg(java.util.function.ToIntFunction<Evaluation> f) { return getReviews().isEmpty() ? "-" : String.format("%.2f", getReviews().stream().mapToInt(f).average().getAsDouble()); }

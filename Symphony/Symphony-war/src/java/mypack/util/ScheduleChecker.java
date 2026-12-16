@@ -27,13 +27,13 @@ public class ScheduleChecker {
         for (ClassSession o : sessions.findBy("sessionDate", d)) {
             if (o.getSessionID().equals(excludeSession) || "Cancelled".equals(o.getStatus()) || (excludeClass != null && o.getClazz().getClassID().equals(excludeClass))) continue;
             if (!(o.getStartTime().isBefore(e) && s.isBefore(o.getEndTime()))) continue;
-            if (r != null && r.equals(o.getRoom())) out.add("Phòng " + r.getRoomName() + " đã được lớp " + o.getClazz().getClassCode() + " dùng ngày " + d);
-            if (f != null && f.equals(o.getFaculty())) out.add("Giảng viên " + f.getUser().getFullName() + " đã dạy lớp " + o.getClazz().getClassCode() + " ngày " + d);
+            if (r != null && r.equals(o.getRoom())) out.add("Room " + r.getRoomName() + " Completed is Class " + o.getClazz().getClassCode() + " User Date " + d);
+            if (f != null && f.equals(o.getFaculty())) out.add("Instructor " + f.getUser().getFullName() + " Completed teach Class " + o.getClazz().getClassCode() + " Date " + d);
         }
         for (ExamSession x : exams.findBy("sessionDate", d)) {
             if (!(x.getStartTime().isBefore(e) && s.isBefore(x.getEndTime()))) continue;
-            if (r != null && r.equals(x.getRoom())) out.add("Phòng " + r.getRoomName() + " có kỳ thi ngày " + d);
-            if (f != null && f.equals(x.getInvigilator())) out.add("Giảng viên " + f.getUser().getFullName() + " coi thi ngày " + d);
+            if (r != null && r.equals(x.getRoom())) out.add("Room " + r.getRoomName() + " Has Exam Date " + d);
+            if (f != null && f.equals(x.getInvigilator())) out.add("Instructor " + f.getUser().getFullName() + " coi Exam Date " + d);
         }
         return out;
     }

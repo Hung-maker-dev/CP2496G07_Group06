@@ -2,23 +2,23 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
 <ui:composition template="/template.xhtml"><ui:define name="content">
-<section class="dashboard-toolbar"><div><span class="section-kicker">Trung tâm điều hành</span><h1>Dashboard #{dashboardMB.role}</h1><p>Dữ liệu được tổng hợp trực tiếp từ cơ sở dữ liệu Symphony.</p></div></section>
+<section class="dashboard-toolbar"><div><span class="section-kicker">Operations Center</span><h1>Dashboard #{dashboardMB.role}</h1><p>data materials is total valid online continue from facility facility data materials Symphony.</p></div></section>
 <section class="kpi-grid">
-  <article class="kpi"><div class="kpi-label">Sinh viên</div><div class="kpi-value">#{dashboardMB.students}</div><div class="kpi-note">Tổng hồ sơ hiện có</div></article>
-  <article class="kpi"><div class="kpi-label">Ghi danh đang hoạt động</div><div class="kpi-value">#{dashboardMB.activeEnrollments}</div><div class="kpi-note">Đã đóng học phí</div></article>
-  <article class="kpi"><div class="kpi-label">Lớp đang mở</div><div class="kpi-value">#{dashboardMB.openClasses}</div><div class="kpi-note">Sẵn sàng đăng ký</div></article>
-  <article class="kpi"><div class="kpi-label">Đơn đăng ký thi</div><div class="kpi-value">#{dashboardMB.applications}</div><div class="kpi-note">Đang trong quy trình thi</div></article>
+  <article class="kpi"><div class="kpi-label">Student</div><div class="kpi-value">#{dashboardMB.students}</div><div class="kpi-note">total profile profile current has</div></article>
+  <article class="kpi"><div class="kpi-label">Enrollment currently activity activity</div><div class="kpi-value">#{dashboardMB.activeEnrollments}</div><div class="kpi-note">Tuition Paid</div></article>
+  <article class="kpi"><div class="kpi-label">class currently open</div><div class="kpi-value">#{dashboardMB.openClasses}</div><div class="kpi-note">ready filter registration</div></article>
+  <article class="kpi"><div class="kpi-label">Exam Applications</div><div class="kpi-value">#{dashboardMB.applications}</div><div class="kpi-note">Exam in Progress</div></article>
 </section>
 <section class="chart-grid">
-  <article class="chart-card"><h2>Hoạt động tuyển sinh</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div class="kpi"><div class="kpi-label">Yêu cầu tư vấn mở</div><div class="kpi-value">#{dashboardMB.openInquiries}</div></div>
-    <div class="kpi"><div class="kpi-label">Kết quả thi</div><div class="kpi-value">#{dashboardMB.examResults}</div></div>
+  <article class="chart-card"><h2>activity activity admissions</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="kpi"><div class="kpi-label">Advising Request open</div><div class="kpi-value">#{dashboardMB.openInquiries}</div></div>
+    <div class="kpi"><div class="kpi-label">Results exam</div><div class="kpi-value">#{dashboardMB.examResults}</div></div>
   </div></article>
-  <article class="chart-card"><h2>Hoạt động học tập</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-    <div class="kpi"><div class="kpi-label">Buổi học</div><div class="kpi-value">#{dashboardMB.sessions}</div></div>
-    <div class="kpi"><div class="kpi-label">Bản ghi điểm danh</div><div class="kpi-value">#{dashboardMB.attendanceRecords}</div></div>
+  <article class="chart-card"><h2>activity activity learning Info</h2><div class="kpi-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="kpi"><div class="kpi-label">session learning</div><div class="kpi-value">#{dashboardMB.sessions}</div></div>
+    <div class="kpi"><div class="kpi-label">post record Attendance</div><div class="kpi-value">#{dashboardMB.attendanceRecords}</div></div>
   </div></article>
 </section>
-<h:panelGroup rendered="#{authMB.hasRole('Admin')}" styleClass="card"><h:link outcome="/admin/analytics" value="Mở báo cáo tổng hợp" styleClass="btn sec"/></h:panelGroup>
+<h:panelGroup rendered="#{authMB.hasRole('Admin')}" styleClass="card"><h:link outcome="/admin/analytics" value="open Info report total valid" styleClass="btn sec"/></h:panelGroup>
 </ui:define></ui:composition>
 </html>
